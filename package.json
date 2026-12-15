@@ -1,0 +1,39 @@
+{
+  "name": "paper2beamer",
+  "version": "1.0.0",
+  "description": "Turn research papers (PDF or Markdown) into publication-grade Beamer LaTeX slide decks and figures4papers-style TikZ/pgfplots figures.",
+  "type": "module",
+  "bin": {
+    "paper2beamer": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "paper2beamer/",
+    ".claude-plugin/",
+    ".github/",
+    ".clinerules/",
+    ".cursor/",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/duncan-nguyen/paper2beamer.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "beamer",
+    "latex",
+    "slides",
+    "tikz",
+    "pgfplots",
+    "academic",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "agent-skill"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "paper2beamer",
+  "description": "Academic Beamer LaTeX slide workflow and figures4papers-style TikZ/pgfplots figures",
+  "owner": {
+    "name": "duncan-nguyen"
+  },
+  "plugins": [
+    {
+      "name": "paper2beamer",
+      "description": "Turn research papers (PDF or Markdown) into publication-grade Beamer LaTeX slide decks and figures4papers-style TikZ/pgfplots figures.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

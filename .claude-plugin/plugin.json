@@ -1,0 +1,22 @@
+{
+  "name": "paper2beamer",
+  "version": "1.0.0",
+  "description": "Turn research papers (PDF or Markdown) into publication-grade Beamer LaTeX slide decks and figures4papers-style TikZ/pgfplots figures.",
+  "author": {
+    "name": "duncan-nguyen"
+  },
+  "repository": "https://github.com/duncan-nguyen/paper2beamer",
+  "license": "MIT",
+  "keywords": [
+    "beamer",
+    "latex",
+    "slides",
+    "tikz",
+    "pgfplots",
+    "academic",
+    "paper-to-slides"
+  ],
+  "skills": [
+    "./paper2beamer"
+  ]
+}

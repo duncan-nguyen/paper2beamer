@@ -51,6 +51,55 @@ python3 paper2beamer/scripts/init_deck.py neo-swiss path/to/slides.tex
 
 **Prerequisites:** XeLaTeX (`texlive-full` / MacTeX) + `poppler-utils` & `pdf2svg` (optional: `pip install pymupdf`).
 
+### Option 1: `npx skills` (Recommended — Universal Skills CLI)
+
+Works across **Claude Code**, **Google Antigravity**, **OpenAI Codex CLI**, **Cursor**, and other compatible agents:
+
+```bash
+npx skills add duncan-nguyen/paper2beamer
+```
+
+Or target specific agents globally:
+
+```bash
+npx skills add duncan-nguyen/paper2beamer -g -a claude-code -a codex -a antigravity -y
+```
+
+### Option 2: `npx` Direct Installer
+
+Install directly from GitHub without installing `skills` first:
+
+```bash
+# Interactive prompt
+npx github:duncan-nguyen/paper2beamer
+
+# Or specify agents & scope directly
+npx github:duncan-nguyen/paper2beamer --claude --antigravity --codex -g
+npx github:duncan-nguyen/paper2beamer --cursor --cline --copilot
+```
+
+### Option 3: Agent-Specific Plugin / Skill CLIs
+
+**Claude Code Plugin:**
+
+```bash
+claude plugin marketplace add duncan-nguyen/paper2beamer
+claude plugin install paper2beamer@paper2beamer
+```
+
+*(Or inside Claude Code: `/plugin marketplace add duncan-nguyen/paper2beamer` then `/plugin install paper2beamer@paper2beamer`.)*
+
+**OpenAI Codex CLI:**
+
+```bash
+npx skills add duncan-nguyen/paper2beamer -g -a codex
+```
+
+*(Or ask Codex `$skill-installer` to install `paper2beamer` from `duncan-nguyen/paper2beamer`.)*
+
+<details>
+<summary>Manual installation (git clone & copy)</summary>
+
 ```bash
 git clone https://github.com/duncan-nguyen/paper2beamer.git
 
@@ -60,15 +109,16 @@ mkdir -p ~/.claude/skills && cp -r paper2beamer/paper2beamer ~/.claude/skills/
 # Google Antigravity (global)
 mkdir -p ~/.gemini/config/skills && cp -r paper2beamer/paper2beamer ~/.gemini/config/skills/
 
-# OpenAI Codex CLI (into your project)
-cp paper2beamer/paper2beamer/AGENTS.md your-project/
-cp -r paper2beamer/paper2beamer/{references,templates,scripts} your-project/
+# OpenAI Codex CLI (global or project)
+mkdir -p ~/.codex/skills && cp -r paper2beamer/paper2beamer ~/.codex/skills/
 
 # VS Code (Copilot / Cline / Cursor — pick yours)
 mkdir -p your-project/.github && cp paper2beamer/.github/copilot-instructions.md your-project/.github/
 mkdir -p your-project/.clinerules && cp paper2beamer/.clinerules/paper2beamer.md your-project/.clinerules/
 mkdir -p your-project/.cursor/rules && cp paper2beamer/.cursor/rules/paper2beamer.mdc your-project/.cursor/rules/
 ```
+
+</details>
 
 ## Quick Usage
 
