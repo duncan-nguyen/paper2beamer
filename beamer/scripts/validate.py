@@ -200,6 +200,24 @@ def main() -> int:
 
     uncentered_tables = count_uncentered_standalone_tables(all_frames)
 
+    # Static TikZ / pgfplots library dependency checks
+    tikz_missing_libs: list[str] = []
+    if "\\begin{tikzpicture}" in doc_body:
+        tikz_libs = set()
+        for m in re.finditer(r"\\usetikzlibrary\{([^}]+)\}", tex):
+            tikz_libs.update(x.strip() for x in m.group(1).split(",") if x.strip())
+        pgf_libs = set()
+        for m in re.finditer(r"\\usepgfplotslibrary\{([^}]+)\}", tex):
+            pgf_libs.update(x.strip() for x in m.group(1).split(",") if x.strip())
+        if re.search(r"\\node\s*\[[^\]]*\bdiamond\b", doc_body) and "shapes.geometric" not in tikz_libs:
+            tikz_missing_libs.append("shapes.geometric (for diamond)")
+        if re.search(r"\bpattern\s*=", doc_body) and "patterns" not in tikz_libs and "patterns.meta" not in tikz_libs:
+            tikz_missing_libs.append("patterns (for bar hatching)")
+        if "\\begin{groupplot}" in doc_body and "groupplots" not in pgf_libs:
+            tikz_missing_libs.append("pgfplots:groupplots")
+        if re.search(r"\bfill\s+between\b", doc_body) and "fillbetween" not in pgf_libs:
+            tikz_missing_libs.append("pgfplots:fillbetween")
+
     # Red + green check (heuristic for non-colorblind-safe binary contrast)
     redgreen_frames = []
     for idx, body in all_frames:
@@ -334,6 +352,12 @@ def main() -> int:
     if redgreen_frames:
         has_warning = True
     rows.append(("Red+Green contrast check", f"frames {redgreen_frames}" if redgreen_frames else "Clean", "WARNING" if redgreen_frames else "OK"))
+
+    if tikz_missing_libs:
+        has_warning = True
+        rows.append(("TikZ/pgfplots libraries", f"Missing: {', '.join(tikz_missing_libs)}", "WARNING"))
+    elif "\\begin{tikzpicture}" in doc_body:
+        rows.append(("TikZ/pgfplots libraries", "OK", "OK"))
 
     if not has_refs:
         has_warning = True

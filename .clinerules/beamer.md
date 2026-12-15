@@ -95,12 +95,13 @@ Start at 100. Critical: compilation failure (-100), equation overflow (-20), Tik
 5. **Phase 4**: TikZ figures and data visualization
 6. **Phase 5**: Quality loop — compile → validate → self-review → score → fix (max 3 rounds, target ≥ 90)
 
-## TikZ Rules
+## TikZ & Figure Rules (`figures4papers` Style)
 
+- Minimalist L-spines (`axis x line*=bottom, axis y line*=left`), frameless legends or direct labels, sharp black-edged bars (`draw=black`) with print-safe hatch/alpha ablations, and dynamic y-limits
 - Labels never overlap curves, lines, dots, or other labels
 - ALL marked points on curves computed via `\pgfmathsetmacro` — never hardcode y-values
 - Bounding box height estimate: `(max y - min y) * yscale * 10 mm` (fit within ~70mm usable height on 16:9 mixed slides)
-- Visual semantics: solid=observed, dashed=counterfactual
+- Visual semantics: solid=observed/Ours, dashed=counterfactual/baseline
 - Mixed slides: `xscale=0.5-0.7`, `yscale=0.4-0.6`; full-slide: `scale=0.9-1.1`
 
 ## Compilation & Validation

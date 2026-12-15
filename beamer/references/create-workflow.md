@@ -228,48 +228,54 @@ Every slide must have a clear **takeaway** — the one thing the audience should
 
 ## Phase 4: Figures
 
-- TikZ diagrams in Beamer source (single source of truth).
-- Apply TikZ quality standards (see [tikz-standards.md](./tikz-standards.md)).
-- R/Python scripts if needed.
+- TikZ / `pgfplots` diagrams in Beamer source (single source of truth).
+- Apply `figures4papers`-inspired TikZ & publication figure standards (see [tikz-standards.md](./tikz-standards.md) for full `pubplot` style, `groupplots`, `fillbetween`, and architecture block patterns).
+- Use Python/Matplotlib (exported as vector PDF or 300–600 DPI PNG) when a figure has >500 points, heatmaps, or complex dense subplots.
 
-**Data visualization guidelines (journal figures ≠ slide figures):**
-- **Simplify ruthlessly** — remove minor gridlines, detailed legends (label directly on plot), secondary axes. Show only data supporting the current slide's point.
-- **Enlarge everything** — axis labels ≥ 18pt, line width 2–4pt, marker size 8–12pt. If unreadable at 2–3 feet from laptop, it fails on a projector.
-- **Direct labeling** — label lines/bars directly instead of using a separate legend. Reduces cognitive load.
-- **One message per figure** — split multi-panel journal figures across multiple slides. Each slide shows one comparison.
-- **Highlight the result** — key data in bold saturated color, comparison data in muted gray. Use `positive` for the key finding, `neutral` for reference.
-- **Color-blind safe palette** — prefer blue (`#0173B2`) + orange (`#DE8F05`) over red + green. Add line style differences (solid/dashed/dotted) as redundant encoding.
-- **Progressive disclosure** — for complex figures, build incrementally: axes → first dataset → comparison → annotation with finding. Use separate slides (not `\pause`).
-- **Subfigures** — use `\begin{subfigure}{0.48\textwidth}` (requires `subcaption` package) for side-by-side panels in one frame. Max 2 subfigures per slide (4 panels = split across 2 slides).
+**Data visualization guidelines (journal figures ≠ slide figures, inspired by `figures4papers`):**
+- **Minimalist spines & frameless legends** — always turn off top and right spines (`axis x line*=bottom, axis y line*=left` in `pgfplots`; `axes.spines.top/right = False` in Matplotlib). Never draw boxes around legends (`draw=none` / `frameon=False`); prefer direct labeling or a dedicated shared legend panel.
+- **Simplify ruthlessly** — remove gridlines unless essential, eliminate redundant x-ticks on categorical bars when the legend/title already names methods, and tighten y-axis limits dynamically (`ymin`/`ymax` around data range) so differences are visible rather than squashed.
+- **Sharp visual encoding & print safety** — give bars crisp black edges (`draw=black` / `edgecolor='black'`), print values directly above bars (`nodes near coords`), and differentiate ablations via stepped opacity or hatching (`patterns`) so figures stay legible in grayscale/print.
+- **Enlarge everything** — readable at 2–3 feet from a laptop (Matplotlib: `font.size=16–24`, `axes.linewidth=2–3`; `pgfplots`: `\small` ticks/labels, `thick` lines, `width`/`height` set explicitly).
+- **One message per figure** — split multi-panel journal figures across multiple slides, or use a wide horizontal 2–3 metric row (`groupplots` / wide aspect ratio `3–4:1`) with one shared legend.
+- **Color-blind safe semantic palette** — anchor blue (`#0F4D92` / `#3775BA`) for Ours, neutral grays (`#CFCECE` / `#767676`) for baselines, warm amber/orange (`#DE8F05`) for contrasts (never red+green binary contrasts). Add line-style differences (`solid`/`dashed`) as redundant encoding.
+- **Progressive disclosure** — for complex figures, build incrementally across separate slides (never `\pause`).
+- **Subfigures** — use `\begin{subfigure}{0.48\textwidth}` (requires `subcaption` package) for side-by-side panels. Max 2 subfigures per slide.
 
 **`pgfplots` for data-driven figures (preferred over manual TikZ for data):**
 
 ```latex
-% Bar chart from inline data
+% Bar chart from inline data (figures4papers style: L-spines, black edges, dynamic y, in-place values)
 \begin{tikzpicture}
 \begin{axis}[
-  ybar, bar width=12pt,
-  xlabel={Method}, ylabel={Accuracy (\%)},
+  axis x line*=bottom, axis y line*=left,
+  ybar, bar width=16pt,
+  ylabel={Accuracy (\%)},
   symbolic x coords={Baseline, Ours, Oracle},
-  xtick=data, ymin=0, ymax=100,
-  nodes near coords, every node near coord/.append style={font=\small},
-  width=0.85\textwidth, height=5cm
+  xtick=data, ymin=65, ymax=100,
+  enlarge x limits=0.25,
+  nodes near coords, every node near coord/.append style={font=\small\bfseries, above=2pt},
+  tick label style={font=\small}, label style={font=\small\bfseries},
+  width=0.80\textwidth, height=4.6cm
 ]
-  \addplot coordinates {(Baseline,72) (Ours,89) (Oracle,95)};
+  \addplot[draw=black, line width=0.8pt, fill=positive]
+    coordinates {(Baseline,72) (Ours,89) (Oracle,95)};
 \end{axis}
 \end{tikzpicture}
 ```
 
 ```latex
-% Line plot from CSV file
+% Line plot from CSV file (L-spines, frameless legend, thick lines)
 \begin{tikzpicture}
 \begin{axis}[
+  axis x line*=bottom, axis y line*=left,
   xlabel={Epoch}, ylabel={Loss},
-  legend pos=north east, grid=major,
-  width=0.85\textwidth, height=5cm,
+  legend pos=north east, legend style={draw=none, fill=none, font=\footnotesize},
+  tick label style={font=\small}, label style={font=\small\bfseries},
+  width=0.80\textwidth, height=4.6cm,
 ]
-  \addplot table[x=epoch, y=train_loss, col sep=comma] {data/results.csv};
-  \addplot table[x=epoch, y=val_loss, col sep=comma] {data/results.csv};
+  \addplot[thick, positive] table[x=epoch, y=train_loss, col sep=comma] {data/results.csv};
+  \addplot[thick, dashed, negative] table[x=epoch, y=val_loss, col sep=comma] {data/results.csv};
   \legend{Train, Validation}
 \end{axis}
 \end{tikzpicture}
@@ -278,8 +284,13 @@ Every slide must have a clear **takeaway** — the one thing the audience should
 ```latex
 % Scatter plot with error bars
 \begin{tikzpicture}
-\begin{axis}[xlabel={$x$}, ylabel={$y$}, width=0.85\textwidth, height=5cm]
-  \addplot+[only marks, error bars/.cd, y dir=both, y explicit]
+\begin{axis}[
+  axis x line*=bottom, axis y line*=left,
+  xlabel={$x$}, ylabel={$y$},
+  tick label style={font=\small}, label style={font=\small\bfseries},
+  width=0.80\textwidth, height=4.6cm
+]
+  \addplot+[only marks, positive, error bars/.cd, y dir=both, y explicit]
     coordinates {(1,2)+-(0,0.3) (2,3.5)+-(0,0.5) (3,5.1)+-(0,0.4)};
 \end{axis}
 \end{tikzpicture}
@@ -287,7 +298,27 @@ Every slide must have a clear **takeaway** — the one thing the audience should
 
 - Always set explicit `width` and `height` to prevent overflow.
 - Use `\addplot table[col sep=comma]{file.csv}` to load data from file — keeps `.tex` clean.
-- For presentation: enlarge tick labels (`tick label style={font=\small}`), thicken lines (`thick`), use semantic colors (`color=positive`).
+- For ablation bars, multi-metric `groupplots` with shared legends, and `fillbetween` uncertainty bands, use the `pubplot` preset in [tikz-standards.md](./tikz-standards.md).
+
+**Matplotlib export preset (for heatmaps, dense scatters, or complex multi-panel figures):**
+
+```python
+import matplotlib.pyplot as plt
+
+plt.rcParams.update({
+    "font.family": ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"],
+    "font.size": 16,            # use 24 for large comparison bar panels
+    "axes.spines.right": False,
+    "axes.spines.top": False,
+    "axes.linewidth": 2.5,      # 3 for big bars, 2 for compact subfigures
+    "legend.frameon": False,
+    "svg.fonttype": "none",
+})
+# Export vector PDF (preferred for LaTeX) or high-DPI PNG:
+# fig.tight_layout(pad=2)
+# fig.savefig("figures/fig-results.pdf", bbox_inches="tight")
+# fig.savefig("figures/fig-results.png", dpi=300, bbox_inches="tight")  # 600 for dense bars
+```
 
 ---
 

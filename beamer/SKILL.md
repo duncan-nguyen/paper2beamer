@@ -159,7 +159,8 @@ Read-only holistic pedagogical review validating 13 patterns + deck-level checks
 
 ### 2.6 `tikz [file]`
 
-TikZ diagram authoring, iterative review, and SVG extraction.
+TikZ / `pgfplots` diagram authoring, iterative review, and SVG extraction (styled after `figures4papers`).
+- Minimalist publication house style: remove top/right spines (`axis x line*=bottom, axis y line*=left`), frameless legends or direct labels, crisp black-edged bars (`draw=black`) with print-safe hatch/alpha ablations, and dynamic y-limits.
 - Compute ALL curve points/intersections via `\pgfmathsetmacro` (never hardcode y-values).
 - Estimate bounding box height `(max y - min y) * yscale * 10 mm` against ~70mm usable height on 16:9 mixed slides.
 → **Read [references/tikz-standards.md](./references/tikz-standards.md) before authoring or reviewing TikZ.**
