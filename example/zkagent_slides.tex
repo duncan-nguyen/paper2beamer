@@ -20,7 +20,7 @@
 \definecolor{neutral}{gray}{0.55}
 \definecolor{cbPurple}{HTML}{CC78BC}
 \newcommand{\pos}[1]{\textcolor{positive}{#1}}
-\renewcommand{\neg}[1]{\textcolor{negative}{#1}}
+\newcommand{\con}[1]{\textcolor{negative}{#1}}
 \newcommand{\HL}[1]{\textcolor{emphasis}{#1}}
 
 % Domain macros
@@ -33,7 +33,7 @@
 \newcommand{\eeq}{\widetilde{\mathrm{eq}}}
 
 \title{zkAgent: Verifiable Agent Execution\\via One-Shot Complete LLM Inference Proof}
-\author{Presenter: [name]}
+\author{Presenter: Demo Speaker}
 \institute{Shanghai Jiao Tong University}
 \date{}
 
@@ -45,7 +45,7 @@
 \begin{frame}
 \titlepage
 \vspace{-8pt}
-{\small Joint work with [collaborators]}
+{\small Based on Wang, Lou, Yu \& Hu (Shanghai Jiao Tong University)}
 \end{frame}
 
 % ============================================================
@@ -56,15 +56,15 @@
 LLM-based agents now manage \textbf{sensitive data} and \textbf{financial assets}:
 \begin{itemize}
   \item Invoke business workflows, operate user-controlled resources, initiate payments
-  \item Outsourced to third-party providers $\Rightarrow$ \neg{trust problem}
+  \item Outsourced to third-party providers $\Rightarrow$ \con{trust problem}
 \end{itemize}
 
 \vspace{6pt}
 \begin{alertblock}{Threat: Malicious Provider}
 \begin{enumerate}
-  \item \neg{Model substitution} --- replace advertised model with cheaper/backdoored one
-  \item \neg{Truncated generation} --- prematurely stop to reduce cost
-  \item \neg{Tampered tool outputs} --- forge/censor web-search results or sandbox outputs
+  \item \con{Model substitution} --- replace advertised model with cheaper/backdoored one
+  \item \con{Truncated generation} --- prematurely stop to reduce cost
+  \item \con{Tampered tool outputs} --- forge/censor web-search results or sandbox outputs
 \end{enumerate}
 \end{alertblock}
 
@@ -74,35 +74,23 @@ LLM-based agents now manage \textbf{sensitive data} and \textbf{financial assets
 
 \begin{frame}{Three Challenges for Verifiable Agents}
 \begin{columns}[T]
-\column{0.48\textwidth}
-\begin{exampleblock}{C1: Complete Inference}
-Prior zkLLM proves only Transformer blocks.
-
-Missing: \textbf{embedding lookup}, \textbf{positional encoding}, \textbf{decoding}.
-\end{exampleblock}
-
-\vspace{6pt}
-\begin{exampleblock}{C2: Long Autoregressive Gen.}
-Step-by-step proving: prover cost $\propto \sum_{i} i = O(T^2)$.
-
-Need \textbf{batched} proof for entire transcript.
-\end{exampleblock}
-
-\column{0.48\textwidth}
-\begin{exampleblock}{C3: Tool Interactions}
-Agent interleaves LLM tokens with \textbf{externally injected} tool observations.
-
-Must bind tool outputs cryptographically.
-\end{exampleblock}
-
-\vspace{6pt}
-\begin{block}{Our Answer: zkAgent}
+\column{0.50\textwidth}
+\begin{alertblock}{Core Challenges (C1--C3)}
 \begin{itemize}
-  \item \pos{Complete} inference proof (C1)
-  \item \pos{One-shot} transcript proving (C2)
-  \item \pos{Verifiable} tool binding (C3)
+  \item \textbf{C1: Complete Inference} --- prior zkLLM proves only Transformer blocks; misses embedding, positional encoding, decoding
+  \item \textbf{C2: Long Autoregressive Gen.} --- step-by-step proving costs $\propto \sum_i i = O(T^2)$; need batched transcript proof
+  \item \textbf{C3: Tool Interactions} --- externally injected tool outputs must be cryptographically bound
 \end{itemize}
-\end{block}
+\end{alertblock}
+
+\column{0.46\textwidth}
+\begin{exampleblock}{Our Answer: zkAgent}
+\begin{itemize}
+  \item \pos{Complete} inference proof (C1): cq embedding, Hadamard RoPE, Shout decoding
+  \item \pos{One-shot} transcript proving (C2): causal-mask forward pass in $O(T)$
+  \item \pos{Verifiable} tool binding (C3): zkTLS + zkVM + Coral JSON schema
+\end{itemize}
+\end{exampleblock}
 \end{columns}
 \end{frame}
 
@@ -250,6 +238,7 @@ We use: \textbf{Shout} (small tables), \textbf{cq} (preprocessed lookup for embe
 \end{center}
 
 \vspace{6pt}
+\begin{center}
 \begin{tabular}{@{}llll@{}}
 \toprule
 Component & Challenge & Our approach & Cost \\
@@ -259,13 +248,14 @@ RoPE & Naïve: $O(Td_h^2)$ matmul & Hadamard + permutation & $O(Td_h)$ \\
 Decoding & Non-arithmetic comparisons & Signed range checks (Shout) & $O(N)$ per step \\
 \bottomrule
 \end{tabular}
+\end{center}
 \end{frame}
 
 \begin{frame}{Token-to-Embedding Lookup: Idea}
 \textbf{Goal}: prove $\mathbf{H}_0[i,:] = \WE[t_i,:]$ for all $i \in [T]$.
 
 \vspace{4pt}
-Naïve approach: $d$ independent column lookups into size-$N$ table $\Rightarrow$ \neg{vulnerable to mix-and-match attack} (splice coordinates from different rows).
+Naïve approach: $d$ independent column lookups into size-$N$ table $\Rightarrow$ \con{vulnerable to mix-and-match attack} (splice coordinates from different rows).
 
 \vspace{6pt}
 \begin{alertblock}{Key Idea: Row Binding via Random Folding}
@@ -416,7 +406,7 @@ Standard autoregressive generation: token $t_{i+1}$ depends on prefix $\tr_{\leq
 \textbf{Step-by-step approach}: prove each step separately.
 \begin{itemize}
   \item Step $i$: forward pass on context length $i$ $\Rightarrow$ prover cost $\propto i$
-  \item Total: $\sum_{i=T_0}^{T-1} i = O(T^2)$ \quad \neg{quadratic!}
+  \item Total: $\sum_{i=T_0}^{T-1} i = O(T^2)$ \quad \con{quadratic!}
 \end{itemize}
 
 \vspace{4pt}
@@ -486,7 +476,7 @@ $\Rightarrow$ One forward pass + per-position decoding check = full autoregressi
 \end{center}
 
 \vspace{2pt}
-{\small \pos{Blue}: attend ($j \leq i$) \quad \neg{Orange}: masked ($j > i$)}
+{\small \pos{Blue}: attend ($j \leq i$) \quad \con{Orange}: masked ($j > i$)}
 
 \column{0.52\textwidth}
 \textbf{Shift constraint}:
@@ -672,9 +662,9 @@ GPT-2, fixed prompt $T_0 = 30$, varying final length $T$.
   symbolic x coords={32, 64, 128, 256, 512},
   xtick=data,
   ymin=0, ymax=800,
-  width=0.75\textwidth, height=5cm,
+  width=0.75\textwidth, height=3.8cm,
   legend style={at={(0.02,0.98)}, anchor=north west, font=\small},
-  nodes near coords, every node near coord/.append style={font=\tiny},
+  nodes near coords, every node near coord/.append style={font=\scriptsize},
   ymajorgrids=true, grid style={dashed, gray!30},
 ]
   \addplot[fill=positive!60] coordinates {(32,26.27) (64,37.53) (128,79.68) (256,180.69) (512,508.46)};
@@ -683,16 +673,19 @@ GPT-2, fixed prompt $T_0 = 30$, varying final length $T$.
 \end{tikzpicture}
 \end{center}
 
-\vspace{-2pt}
+\vspace{2pt}
+\begin{center}
+\small
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 & $T=32$ & $T=64$ & $T=128$ & $T=256$ & $T=512$ \\
 \midrule
-zkGPT prove (s) & 65.01 & 1,727.8 & 7,881.0 & 33,867.9 & \neg{149,192.6} \\
+zkGPT prove (s) & 65.01 & 1,727.8 & 7,881.0 & 33,867.9 & \con{149,192.6} \\
 \textbf{Ours} prove (s) & 26.27 & 37.53 & 79.68 & 180.69 & \pos{508.46} \\
 Speedup & 2.5$\times$ & 46$\times$ & 99$\times$ & 187$\times$ & \pos{294$\times$} \\
 \bottomrule
 \end{tabular}
+\end{center}
 \end{frame}
 
 \begin{frame}{Evaluation: End-to-End Agent Performance}

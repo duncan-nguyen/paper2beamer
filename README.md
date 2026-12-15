@@ -33,12 +33,13 @@ Need an editable PowerPoint at the end? Use the optional **Beamer-first, PowerPo
 - **Motivation before formalism** — every concept starts with "Why?" before "What?"
 - **TikZ precision** — mathematical accuracy enforced via `\pgfmathsetmacro` (no hardcoded approximations)
 - **Semantic color system** — colorblind-safe palette (`\pos{}`, `\con{}`, `\HL{}`) with WCAG AA contrast (≥ 4.5:1)
-- **Figure extraction** — pull figures directly from paper PDFs via `pdf-mcp`, ready for `\includegraphics`
+- **Figure extraction** — pull figures directly from paper PDFs via `poppler-utils` (`pdftoppm`/`pdfimages`) or optional `pdf-mcp`, ready for `\includegraphics`
 - **Markdown paper input** — use `.md` as a clean intermediate when PDF parsing loses structure; keep the PDF available for figures
 - **Timing allocation** — built-in slide-count heuristics for 5min lightning talks through 90min lectures
 - **Columns & layout rules** — enforced `columns[T]` patterns with gap/width constraints
 - **Backup slides** — automatic appendix section for anticipated Q&A
 - **Algorithm & code support** — `algorithm2e`, `listings`, `pgfplots` integration with per-slide line limits
+- **5 modern Beamer templates** — bundled XeLaTeX presets (`modern-minimal`, `moloch-academic`, `clean-serif`, `terminal`, `classic-madrid`) with graceful font fallbacks, uniform thin-bordered high-contrast cards, and `\eqboxrow` equal-height side-by-side box support
 - **XeLaTeX only** — modern font handling, 16:9 aspect ratio, 10pt default
 - **Editable PPTX hand-off** — a documented workflow for rebuilding a verified Beamer deck with Codex Presentations without asking this skill to become a PowerPoint generator
 
@@ -59,9 +60,27 @@ sudo apt install texlive-full
 sudo pacman -S texlive
 ```
 
-### pdf-mcp (Recommended)
+### PDF, Validation & Visual-Check Tools (Recommended)
 
-Install [pdf-mcp](https://github.com/Noi1r/pdf-mcp) (fork with file-based image extraction — avoids base64 token bloat) so Claude Code can read large PDFs (papers, references) and extract figures directly:
+`validate`, `visual-check`, `extract-figures`, and `tikz` SVG extraction use standard command-line tools and Python 3:
+
+```bash
+# macOS
+brew install poppler pdf2svg
+
+# Ubuntu/Debian
+sudo apt install poppler-utils pdf2svg
+
+# Arch
+sudo pacman -S poppler pdf2svg
+
+# Optional Python dependency for 200 DPI visual-check rendering (or use pdftoppm)
+pip install pymupdf
+```
+
+### pdf-mcp (Optional)
+
+If your client cannot read large PDFs natively, you can optionally install [pdf-mcp](https://github.com/Noi1r/pdf-mcp) (fork with file-based image extraction — avoids base64 token bloat):
 
 ```bash
 pip install git+https://github.com/Noi1r/pdf-mcp.git
@@ -73,8 +92,6 @@ If you use a SOCKS proxy, also install `socksio` (required by `httpx` for SOCKS 
 ```bash
 pip install socksio
 ```
-
-This enables the `create` action to analyze research papers and `extract-figures` to pull figures for slide inclusion.
 
 ## Installation
 
@@ -97,25 +114,32 @@ Restart Claude Code. The skill will be automatically detected and triggered when
 
 ### OpenAI Codex CLI
 
-Copy `AGENTS.md` and `references/` into your project root:
+Copy `AGENTS.md`, `references/`, `templates/`, and `scripts/` into your project root:
 
 ```bash
 cp beamer-skill/beamer/AGENTS.md your-project/AGENTS.md
 cp -r beamer-skill/beamer/references your-project/references
+cp -r beamer-skill/beamer/templates your-project/templates
+cp -r beamer-skill/beamer/scripts your-project/scripts
 ```
 
-Codex CLI automatically reads `AGENTS.md` from the working directory. The main file contains core rules and action summaries; detailed workflows are in `references/` and referenced as needed.
+Codex CLI automatically reads `AGENTS.md` from the working directory. The main file contains core rules and action summaries; detailed workflows live in `references/` and automated checks in `scripts/validate.py`.
 
 ### Google Antigravity
 
-Antigravity is compatible with the `SKILL.md` format. Copy the skill directory:
+Antigravity discovers skills in `~/.gemini/config/skills/` (global) or `.agents/skills/` (workspace). Copy the skill directory:
 
 ```bash
-mkdir -p ~/.claude/skills
-cp -r beamer-skill/beamer ~/.claude/skills/
+# Global (all workspaces)
+mkdir -p ~/.gemini/config/skills
+cp -r beamer-skill/beamer ~/.gemini/config/skills/
+
+# Or workspace-specific
+mkdir -p your-project/.agents/skills
+cp -r beamer-skill/beamer your-project/.agents/skills/
 ```
 
-The same `SKILL.md` used by Claude Code works with Antigravity without modification.
+`SKILL.md` uses progressive disclosure and loads `references/*.md` and `scripts/validate.py` on demand without modification.
 
 ### VS Code — GitHub Copilot
 
@@ -154,12 +178,12 @@ Cursor automatically loads `.mdc` files from `.cursor/rules/`. The `globs` field
 
 | Platform | Instruction file | Content level | Auto-trigger |
 |----------|-----------------|---------------|-------------|
-| Claude Code | `SKILL.md` | Full (~55KB) | Yes (keyword matching) |
-| Antigravity | `SKILL.md` | Full (~55KB) | Yes (keyword matching) |
-| Codex CLI | `AGENTS.md` + `references/` | Medium (~30KB total) | Yes (auto-reads AGENTS.md) |
-| VS Code Copilot | `.github/copilot-instructions.md` | Compact (~5KB) | Yes (auto-reads) |
-| VS Code Cline | `.clinerules/beamer.md` | Compact (~5KB) | Yes (auto-reads) |
-| VS Code Cursor | `.cursor/rules/beamer.mdc` | Compact (~5KB) | Yes (glob-triggered on .tex) |
+| Claude Code | `SKILL.md` + `references/` + `scripts/` | Progressive (~14KB entry + ~42KB refs) | Yes (keyword matching) |
+| Antigravity | `SKILL.md` + `references/` + `scripts/` | Progressive (~14KB entry + ~42KB refs) | Yes (keyword matching) |
+| Codex CLI | `AGENTS.md` + `references/` + `scripts/` | Progressive (~11KB entry + ~42KB refs) | Yes (auto-reads AGENTS.md) |
+| VS Code Copilot | `.github/copilot-instructions.md` | Compact (~6KB, synced via `scripts/sync_platforms.py`) | Yes (auto-reads) |
+| VS Code Cline | `.clinerules/beamer.md` | Compact (~6KB, synced via `scripts/sync_platforms.py`) | Yes (auto-reads) |
+| VS Code Cursor | `.cursor/rules/beamer.mdc` | Compact (~6KB, synced via `scripts/sync_platforms.py`) | Yes (glob-triggered on `.tex`) |
 
 ## Usage
 
@@ -315,21 +339,36 @@ To change this, either:
 - Tell the AI assistant your name/affiliation when creating slides, or
 - Edit the preamble section in the corresponding instruction file (`SKILL.md`, `AGENTS.md`, or the VS Code config)
 
-### Custom Templates
+### Built-in & Custom Templates
 
-If you have a custom beamer preamble, header file, or theme, simply provide it. The skill will use yours instead of the built-in default.
+The skill bundles 5 self-contained XeLaTeX presets in `beamer/templates/<id>/` (catalog in `beamer/templates/index.json`, visual gallery in [beamer/templates/README.md](beamer/templates/README.md)). Initialize any preset in one command:
+
+```bash
+python3 beamer/scripts/init_deck.py modern-minimal path/to/slides.tex
+```
+
+| Template ID | Style | Best For |
+|-------------|-------|----------|
+| `modern-minimal` *(default)* | Flat white canvas, `Inter`/`Lato` font fallback, uniform thin-bordered high-contrast cards, thin progress bar | CS / AI / ML conferences |
+| `moloch-academic` | Modern Moloch/Metropolis dark-slate header, balanced pastel cards, `[standout]` pivot slides | Seminars, journal clubs, defenses |
+| `clean-serif` | Academic serif matched to math, understated indigo rules, numbered AMS theorems | Pure math & theory lectures |
+| `terminal` | Retro monospaced black-and-white (`beamerthemeterminal.sty` auto-copied), window boxes, `\terminalscreen` | Systems, security, CLI/dev talks |
+| `classic-madrid` | Traditional Beamer Madrid layout | Classic university talks / minimal TeX |
+
+If you have your own custom Beamer preamble, header file, or theme, simply provide it — the skill will use yours instead of the built-in presets.
 
 ## Examples
 
-The `example/` directory contains real-world examples generated entirely by this skill:
+The `example/` directory contains real-world presentations generated and validated with this skill:
 
 | Example | Topic | Type |
 |---------|-------|------|
 | `zkagent_slides` | zkAgent — zero-knowledge proof agents | Theoretical CS / cryptography |
-| `slides` | TWIST1⁺ FAP⁺ fibroblasts in Crohn's disease | Basic research (with extracted figures) |
+| `linear_time_permutation_check_group_meeting` | Linear-Time Permutation Check (BiPerm & MulPerm) | Cryptography seminar |
+| `slides` | TWIST1⁺ FAP⁺ fibroblasts in Crohn's disease | Basic research (with CC-BY extracted figures) |
 | `slides_EP` | Endoscopic papillectomy outcomes | Clinical retrospective study |
 
-Each example includes the source paper (PDF), the generated `.tex`, and the compiled `.pdf`. The `figures/` directory contains images extracted from the source papers via `extract-figures`.
+Each example includes the generated `.tex` source and compiled `.pdf` deck. Source paper citations and links are listed in `example/README.md` (original publisher PDFs are not redistributed in git to keep the repository lightweight and respect copyright). The `example/figures/` directory contains CC-BY figures extracted from Zhang et al. (*JCI* 2024) for `slides.tex`.
 
 ## Benchmark: With Skill vs. Without Skill
 
@@ -368,32 +407,46 @@ Automated evaluation comparing Claude Code **with** the beamer skill against a *
 | Mean tokens | ~65k | ~50k | +30% |
 | Mean wall time | ~230s | ~130s | +73% |
 
-> The skill guarantees structural compliance (references, backups, semantic colors, formatted reports) that the baseline consistently misses. Token/time overhead is moderate (~30%/~73%) relative to the quality gain.
+> The skill guarantees structural compliance (references, backups, semantic colors, formatted reports) that the baseline consistently misses. Note that several assertions check skill-specific conventions (e.g., semantic macros and structured report templates), so the +54 pp delta reflects both structural completeness and convention adherence. Token/time overhead is moderate (~30%/~73%) relative to the quality gain.
 
 ## File Structure
 
 ```
 beamer-skill/
 ├── beamer/
-│   ├── SKILL.md                    # Full skill (Claude Code / Antigravity)
+│   ├── SKILL.md                    # Progressive-disclosure skill (Claude Code / Antigravity)
 │   ├── AGENTS.md                   # Codex CLI main file
-│   └── references/                 # Codex CLI detailed rules
-│       ├── create-workflow.md      #   Phase 0-5 creation workflow
-│       ├── tikz-standards.md       #   TikZ quality standards & patterns
-│       └── review-actions.md       #   review/audit/pedagogy/excellence/validate
+│   ├── references/                 # Action-specific detailed rules
+│   │   ├── create-workflow.md      #   Phase 0–5 creation workflow
+│   │   ├── tikz-standards.md       #   TikZ quality standards & patterns
+│   │   └── review-actions.md       #   review/audit/pedagogy/excellence/validate/extract-figures
+│   ├── templates/                  # Self-contained XeLaTeX slide templates
+│   │   ├── index.json              #   Machine-readable catalog for AI agents
+│   │   ├── README.md               #   Preset guide, visual previews & customization tips
+│   │   ├── modern-minimal/         #   Default flat conference template (template.tex + previews)
+│   │   ├── moloch-academic/        #   Modern Moloch/Metropolis seminar template
+│   │   ├── clean-serif/            #   Serif math & theory lecture template
+│   │   ├── terminal/               #   Retro B&W terminal template (+ beamerthemeterminal.sty)
+│   │   └── classic-madrid/         #   Classic Madrid preset
+│   └── scripts/
+│       ├── init_deck.py            # Scaffold a new deck from templates/<id>/
+│       └── validate.py             # Automated .tex / .log / pdfinfo validator
+├── scripts/
+│   └── sync_platforms.py           # Syncs Copilot, Cline, and Cursor rule files
 ├── .github/
-│   └── copilot-instructions.md     # VS Code Copilot
+│   └── copilot-instructions.md     # VS Code Copilot (auto-synced)
 ├── .clinerules/
-│   └── beamer.md                   # VS Code Cline
+│   └── beamer.md                   # VS Code Cline (auto-synced)
 ├── .cursor/
 │   └── rules/
-│       └── beamer.mdc              # VS Code Cursor
+│       └── beamer.mdc              # VS Code Cursor (auto-synced)
 ├── example/                        # Real-world examples
-│   ├── 199.pdf                     # Source paper (zkAgent)
-│   ├── zkagent_slides.*            # Generated slides
-│   ├── slides.*                    # Crohn's disease fibrosis
-│   ├── slides_EP.*                 # Endoscopic papillectomy
-│   └── figures/                    # Extracted paper figures
+│   ├── README.md                   #   Source paper references & figure attribution
+│   ├── zkagent_slides.*            #   zkAgent slides (.tex + .pdf)
+│   ├── linear_time_permutation_check_group_meeting.*  # Permutation check seminar
+│   ├── slides.*                    #   Crohn's disease fibrosis
+│   ├── slides_EP.*                 #   Endoscopic papillectomy
+│   └── figures/                    #   CC-BY figures used by slides.tex
 ├── README.md
 └── LICENSE
 ```

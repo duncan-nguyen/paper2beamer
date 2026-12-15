@@ -1,0 +1,55 @@
+{
+  "default": "modern-minimal",
+  "templates": [
+    {
+      "id": "modern-minimal",
+      "entry": "modern-minimal/template.tex",
+      "assets": [],
+      "preview_pdf": "modern-minimal/preview.pdf",
+      "style": "Flat white canvas, Inter/Lato sans with fallback, uniform thin-bordered high-contrast cards, thin bottom progress bar",
+      "best_for": ["CS", "AI/ML", "conferences", "NeurIPS", "ICML", "CVPR", "IEEE S&P"],
+      "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}"],
+      "compiler": "xelatex"
+    },
+    {
+      "id": "moloch-academic",
+      "entry": "moloch-academic/template.tex",
+      "assets": [],
+      "preview_pdf": "moloch-academic/preview.pdf",
+      "style": "Modern Moloch/Metropolis dark-slate header, balanced pastel-header cards, frametitle progress bar, [standout] pivot slides",
+      "best_for": ["seminars", "journal clubs", "thesis defenses", "keynotes"],
+      "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}", "[standout]"],
+      "compiler": "xelatex"
+    },
+    {
+      "id": "clean-serif",
+      "entry": "clean-serif/template.tex",
+      "assets": [],
+      "preview_pdf": "clean-serif/preview.pdf",
+      "style": "Academic serif typography matched to math, understated indigo rules, numbered AMS theorem/definition cards",
+      "best_for": ["pure math", "cryptography", "theory", "lectures"],
+      "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}"],
+      "compiler": "xelatex"
+    },
+    {
+      "id": "terminal",
+      "entry": "terminal/template.tex",
+      "assets": ["terminal/beamerthemeterminal.sty"],
+      "preview_pdf": "terminal/preview.pdf",
+      "style": "Retro monospaced black-and-white window chrome (IBM Plex Mono / LM Mono), sharp hard-shadow boxes, inverse terminal screens",
+      "best_for": ["systems", "security", "compilers", "CLI", "developer talks"],
+      "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}", "tbox", "pbox", "ibox", "\\inv{}", "\\terminalscreen{}{}{}", "\\src{}"],
+      "compiler": "xelatex"
+    },
+    {
+      "id": "classic-madrid",
+      "entry": "classic-madrid/template.tex",
+      "assets": [],
+      "preview_pdf": "classic-madrid/preview.pdf",
+      "style": "Traditional Beamer Madrid blue header & structured blocks with minimal dependencies",
+      "best_for": ["traditional university talks", "minimal TeX installations"],
+      "helpers": ["\\pos{}", "\\con{}", "\\HL{}"],
+      "compiler": "xelatex"
+    }
+  ]
+}

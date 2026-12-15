@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Generate compact IDE/editor instruction files from a single source of truth.
+
+Keeps `.github/copilot-instructions.md`, `.clinerules/beamer.md`, and
+`.cursor/rules/beamer.mdc` synchronized so rule edits never drift.
+
+Usage:
+    python3 scripts/sync_platforms.py          # regenerate all 3 files
+    python3 scripts/sync_platforms.py --check  # exit 1 if any file is out of sync
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+COMMON_BODY = """You are an expert Beamer LaTeX assistant. Follow these rules when creating, editing, reviewing, or compiling academic presentations.
+
+## Core Workflow
+
+**create → compile → review → polish → verify**
+
+## Actions
+
+| Action | Description |
+|--------|-------------|
+| `create [topic]` | Iterative lecture creation: material analysis → needs interview → structure plan → draft → quality loop |
+| `compile [file]` | 3-pass XeLaTeX (+ bibtex if `.bib` used) with post-compile `Overfull \\hbox`/`\\vbox` diagnostics |
+| `review [file]` | Read-only proofreading (grammar, typos, placeholders, overflow, consistency, academic quality) |
+| `audit [file]` | Visual layout audit (overflow, fonts, boxes, spacing) |
+| `pedagogy [file]` | Pedagogical review with 13 validation patterns |
+| `tikz [file]` | TikZ diagram review and SVG extraction |
+| `excellence [file]` | Comprehensive multi-dimensional quality review |
+| `devils-advocate [file]` | Challenge slide design with 5–7 pedagogical questions |
+| `visual-check [file]` | PDF→image systematic visual review for edge & box-interior overflow |
+| `validate [file]` | Structural & log validation (`python3 beamer/scripts/validate.py FILE.tex [MIN] --compile`) |
+| `extract-figures [pdf]` | Extract figures from paper PDFs via `pdftoppm`/`pdfimages` |
+
+## Templates & Default Preamble
+
+Prefer a bundled preset in `beamer/templates/<id>/` (`modern-minimal` default, `moloch-academic`, `clean-serif`, `terminal`, or `classic-madrid`; catalog in `beamer/templates/index.json`). Scaffold via `python3 beamer/scripts/init_deck.py <id> path/to/slides.tex` so companion `.sty` assets are copied automatically. Minimal fallback preamble:
+
+```latex
+\\documentclass[aspectratio=169,10pt]{beamer}
+\\usetheme{Madrid}
+\\usecolortheme{default}
+\\setbeamertemplate{navigation symbols}{}
+\\setbeamertemplate{footline}[frame number]
+
+\\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\\usepackage{stmaryrd}
+\\usepackage{graphicx}
+\\usepackage{hyperref}
+\\usepackage{tikz}
+\\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+
+% Semantic colors (colorblind-safe) — never redefine \\neg!
+\\definecolor{positive}{HTML}{0173B2}
+\\definecolor{negative}{HTML}{DE8F05}
+\\definecolor{emphasis}{HTML}{029E73}
+\\definecolor{neutral}{gray}{0.55}
+\\definecolor{cbPurple}{HTML}{CC78BC}
+\\newcommand{\\pos}[1]{\\textcolor{positive}{#1}}
+\\newcommand{\\con}[1]{\\textcolor{negative}{#1}}
+\\newcommand{\\HL}[1]{\\textcolor{emphasis}{#1}}
+```
+
+*(Add `\\usepackage{fontspec}` / `\\usepackage{xeCJK}` for custom or CJK fonts; add `\\usepackage{natbib}` only if using `\\citet`/`\\citep`.)*
+
+## Hard Rules (Non-Negotiable)
+
+1. **No overlays** — never `\\pause`, `\\onslide`, `\\only`, `\\uncover`. Use multiple slides + color emphasis.
+2. **Max 2 colored boxes per slide.**
+3. **Motivation before formalism** — "Why?" before "What?".
+4. **Worked example within 2 slides** of every definition.
+5. **XeLaTeX only** — never `pdflatex`.
+6. **Beamer `.tex` is the single source of truth.**
+7. **Verify after every task** — compile, check both `Overfull \\hbox` and `Overfull \\vbox`, run `validate.py`, inspect PDF.
+8. **Telegraphic style** — keyword phrases, not full sentences. Each bullet ≤ 2 lines (~15 words).
+9. **Every slide earns its place** — must contain formula, diagram, table, theorem, or algorithm.
+10. **Box-interior overflow guard** — limit box content to one display equation OR 2–3 short bullets. Never `\\qquad` inside boxes. Beamer suppresses overflow warnings inside blocks — always visually verify.
+11. **Reference slide** — second-to-last main slide (before Thank You), `\\begin{thebibliography}{9}` with `\\small`.
+12. **Color contrast ≥ 4.5:1** (WCAG AA). Never red+green binary contrasts. Use `\\pos{}`, `\\con{}`, `\\HL{}`. Never `\\renewcommand{\\neg}`.
+13. **Never use `\\tiny`** for user-facing content.
+14. **Backup slides** — 3–5 after Thank You with `\\appendix`. Not counted in timing.
+15. **Columns & side-by-side boxes**: `\\begin{columns}[T]`, two columns `0.48+0.48`, figure+text `0.50+0.45`. Never nest. Side-by-side boxes must share equal width and equal height (`\\eqboxrow{<id>}`), with uniform thin borders and clear contrast against the background (no thick left-stripe accent bars).
+
+## Content Density (per slide)
+
+- ≤ 7 bullets, ≤ 2 equations, ≤ 5 new symbols, ≤ 2 colored boxes
+- Each slide needs at least one substantive element; pure text-only ≤ 30% of deck
+- Center every standalone table (`\\begin{center}...\\end{center}`) and separate `\\toprule` from the frame title bar
+
+## Slide Count
+
+~1 slide per 1.5–2 min: 5min→5–7, 10min→8–12, 15min→10–15, 20min→13–18, 45min→22–30, 90min→45–60.
+
+## Quality Scoring
+
+Start at 100. Critical: compilation failure (-100), equation overflow (-20), TikZ overflow (-15), undefined refs (-15), `Overfull \\hbox` > 10pt or `Overfull \\vbox` > 5pt (-10). Major: box-interior overflow (-10), TikZ points not on curve (-8), sparse slide (-5), label overlap (-5), missing refs slide (-5), table `\\toprule` merged with title bar (-5), unreplaced placeholders (-5), table not centered (-3), notation inconsistency (-3). Target: ≥ 90.
+
+## Create Workflow
+
+1. **Phase 0**: Read papers/materials thoroughly; prefer `.md` for semantic structure when available, and use PDF for figures/visual reference
+2. **Phase 1**: Needs interview (duration, audience, scope — 3–6 questions)
+3. **Phase 2**: Structure plan — user must approve before drafting
+4. **Phase 3**: Draft in 5–10 slide batches with density self-checks
+5. **Phase 4**: TikZ figures and data visualization
+6. **Phase 5**: Quality loop — compile → validate → self-review → score → fix (max 3 rounds, target ≥ 90)
+
+## TikZ Rules
+
+- Labels never overlap curves, lines, dots, or other labels
+- ALL marked points on curves computed via `\\pgfmathsetmacro` — never hardcode y-values
+- Bounding box height estimate: `(max y - min y) * yscale * 10 mm` (fit within ~70mm usable height on 16:9 mixed slides)
+- Visual semantics: solid=observed, dashed=counterfactual
+- Mixed slides: `xscale=0.5-0.7`, `yscale=0.4-0.6`; full-slide: `scale=0.9-1.1`
+
+## Compilation & Validation
+
+```bash
+xelatex -interaction=nonstopmode FILE.tex
+# Run bibtex FILE only if using \\bibliography{...}
+xelatex -interaction=nonstopmode FILE.tex
+xelatex -interaction=nonstopmode FILE.tex
+python3 beamer/scripts/validate.py FILE.tex
+```
+
+## Verification Protocol
+
+Every task ends with:
+- [ ] Compiled without errors (`xelatex` exit code 0)
+- [ ] 16:9 aspect ratio (`453.54 x 255.12 pts`)
+- [ ] No `Overfull \\hbox` > 10pt and no `Overfull \\vbox` > 5pt
+- [ ] All citations and references resolve
+- [ ] No `\\tiny`, no overlays, no unreplaced placeholders, max 2 colored boxes/slide
+- [ ] Visual spot-check of modified slides
+"""
+
+TARGETS = {
+    ROOT / ".github/copilot-instructions.md": (
+        "<!-- Auto-generated by scripts/sync_platforms.py. Do not edit manually. -->\n"
+        "# Beamer Slide Workflow — GitHub Copilot Instructions\n\n"
+        + COMMON_BODY
+    ),
+    ROOT / ".clinerules/beamer.md": (
+        "<!-- Auto-generated by scripts/sync_platforms.py. Do not edit manually. -->\n"
+        "# Beamer Slide Workflow — Cline Rules\n\n"
+        + COMMON_BODY
+    ),
+    ROOT / ".cursor/rules/beamer.mdc": (
+        "---\n"
+        "description: Beamer LaTeX slide workflow — create, compile, review, and polish academic presentations\n"
+        'globs: ["**/*.tex", "**/*.bib", "**/*.sty"]\n'
+        "---\n\n"
+        "<!-- Auto-generated by scripts/sync_platforms.py. Do not edit manually. -->\n"
+        "# Beamer Slide Workflow\n\n"
+        + COMMON_BODY
+    ),
+}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="Check if generated files are up to date")
+    args = parser.parse_args()
+
+    out_of_sync = []
+    for path, content in TARGETS.items():
+        if args.check:
+            current = path.read_text(encoding="utf-8") if path.exists() else None
+            if current != content:
+                out_of_sync.append(str(path.relative_to(ROOT)))
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+            print(f"Synced {path.relative_to(ROOT)}")
+
+    if args.check:
+        if out_of_sync:
+            print("Out of sync:", ", ".join(out_of_sync))
+            return 1
+        print("All platform rule files are in sync.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

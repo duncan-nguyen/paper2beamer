@@ -58,7 +58,7 @@ A TikZ diagram sharing a slide with text/equations MUST fit in the remaining ver
 **Before writing the TikZ code**, estimate:
 1. Text + equations above the diagram: count displayed equations (each ~12-15mm) + text lines (~5mm each) + spacing
 2. Remaining height = 70mm − text height
-3. TikZ bounding box height = (max y − min y) × yscale × 0.3528mm/pt
+3. TikZ bounding box height = `(max y − min y) × yscale × 10 mm` (for default `1cm` TikZ units)
 4. If the diagram won't fit: reduce `yscale`, shrink coordinate ranges, or move content to a separate slide
 
 **Safe defaults:** mixed slides: `xscale=0.5-0.7`, `yscale=0.4-0.6`. Full-slide diagrams: `scale=0.9-1.1`.

@@ -1,0 +1,209 @@
+% ============================================================
+%  beamerthemeneobrutallab.sty
+%  Vibrant Neo-Brutalist Pop Beamer theme (Figma / Gumroad / Notion style).
+%  Bold black borders, hard offset shadows, energetic pastel color blocks.
+%  Requires XeLaTeX or LuaLaTeX (fontspec).
+%  Usage: \usetheme{neobrutallab}
+% ============================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeneobrutallab}[2026/12/15 v1.0 Neo-Brutalist Lab Beamer theme]
+
+\RequirePackage{iftex}
+\ifTUTeX\else
+  \PackageError{beamerthemeneobrutallab}
+    {This theme requires XeLaTeX or LuaLaTeX}
+    {Compile with xelatex instead of pdflatex.}
+\fi
+
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+
+% ---------- Typography ----------
+\IfFontExistsTF{Inter}{%
+  \setsansfont{Inter}[
+    UprightFont = * Regular,
+    BoldFont = * Bold,
+    ItalicFont = * Italic,
+    BoldItalicFont = * Bold Italic,
+    Scale = 0.94
+  ]
+}{%
+  \IfFontExistsTF{Lato}{\setsansfont{Lato}[Scale=0.98]}{}%
+}
+\usefonttheme{professionalfonts}
+
+% ---------- Neo-Brutalist Pop Palette ----------
+\definecolor{nbPaper}{HTML}{FFFDF7}        % warm bright cream paper
+\definecolor{nbInk}{HTML}{111827}          % crisp deep ink black
+\definecolor{nbMuted}{HTML}{4B5563}        % secondary text
+\definecolor{popYellow}{HTML}{FEF08A}      % sunny highlighter yellow
+\definecolor{popMint}{HTML}{A7F3D0}        % fresh mint
+\definecolor{popSky}{HTML}{BAE6FD}         % bright sky blue
+\definecolor{popLavender}{HTML}{DDD6FE}    % vibrant lavender
+\definecolor{popCoral}{HTML}{FED7AA}       % warm peach-coral
+
+% Accessible dark foreground semantic colors (high contrast on light/pastel fills)
+\definecolor{positive}{HTML}{0369A1}       % bold ocean blue
+\definecolor{negative}{HTML}{B45309}       % bold warm amber
+\definecolor{emphasis}{HTML}{047857}       % bold emerald
+\definecolor{neutral}{gray}{0.45}
+\definecolor{cbPurple}{HTML}{6D28D9}
+
+\newcommand{\pos}[1]{\textcolor{positive}{\textbf{#1}}}
+\newcommand{\con}[1]{\textcolor{negative}{\textbf{#1}}}
+\newcommand{\HL}[1]{\textcolor{emphasis}{\textbf{#1}}}
+\providecommand{\eqboxrow}[1]{\tcbset{equal height group=#1}}
+
+\def\nb@tag{}
+\newcommand{\nbtag}[1]{\def\nb@tag{#1}}
+
+% ---------- Base Beamer Setup ----------
+\setbeamersize{text margin left=8mm, text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=nbPaper}
+\setbeamercolor{normal text}{fg=nbInk}
+\setbeamercolor{structure}{fg=nbInk}
+\setbeamercolor{frametitle}{fg=nbInk, bg=nbPaper}
+\setbeamercolor{itemize item}{fg=nbInk}
+\setbeamercolor{itemize subitem}{fg=nbMuted}
+\setbeamercolor{enumerate item}{fg=nbInk}
+
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize, series=\mdseries}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tikz\draw[fill=popYellow, draw=nbInk, line width=0.7pt] (0,0) rectangle (4.5pt,4.5pt);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.2ex}{\tikz\fill[nbInk] (0,0) rectangle (3.5pt,1.5pt);}}
+
+% ---------- Neo-Brutalist Title Page ----------
+\setbeamertemplate{title page}{%
+  \vfill
+  \ifx\nb@tag\@empty\else
+    \sticker[popYellow]{\nb@tag}\par
+    \vspace{10pt}
+  \fi
+  \begin{tcolorbox}[enhanced, arc=3pt, colback=popSky!55!white, colframe=nbInk,
+    boxrule=1.2pt, shadow={4pt}{-4pt}{0pt}{fill=nbInk},
+    left=14pt, right=14pt, top=12pt, bottom=12pt]
+    {\usebeamerfont{title}\color{nbInk}\inserttitle\par}
+    \ifx\insertsubtitle\@empty\else
+      \vspace{6pt}
+      {\usebeamerfont{subtitle}\color{nbInk!85}\insertsubtitle\par}
+    \fi
+  \end{tcolorbox}
+  \vspace{14pt}
+  \begin{tcolorbox}[enhanced, arc=3pt, colback=white, colframe=nbInk,
+    boxrule=1pt, shadow={2.5pt}{-2.5pt}{0pt}{fill=nbInk},
+    left=10pt, right=10pt, top=6pt, bottom=6pt]
+    {\small\bfseries\color{nbInk}\insertauthor}%
+    \ifx\insertinstitute\@empty\else\ {\small\color{nbMuted}$\cdot$ \insertinstitute}\fi%
+    \ifx\insertdate\@empty\else\hfill\sticker[popMint]{\insertdate}\fi
+  \end{tcolorbox}
+  \vfill
+}
+
+% ---------- Frametitle with Bold Pop Accent ----------
+\setbeamertemplate{frametitle}{%
+  \vspace{0.3cm}
+  \begin{beamercolorbox}[wd=\textwidth, sep=0pt]{frametitle}
+    \begin{tikzpicture}[baseline=(T.base)]
+      \node[draw=nbInk, line width=0.9pt, fill=popYellow, rounded corners=2pt,
+            inner xsep=6pt, inner ysep=2.5pt, font=\large\bfseries, text=nbInk] (T) {\insertframetitle};
+    \end{tikzpicture}
+    \hfill
+    \ifnum\value{section}>0
+      \sticker[popLavender]{0\thesection\ $\cdot$ \insertsectionhead}
+    \fi
+  \end{beamercolorbox}
+  \vspace{4pt}
+  {\color{nbInk}\hrule height 1pt}
+  \vspace{3pt}
+}
+
+% ---------- Footer ----------
+\setbeamertemplate{footline}{%
+  \ifnum\insertframenumber>1
+    \hspace{8mm}{\color{nbInk}\rule{\dimexpr\paperwidth-16mm\relax}{0.6pt}}\par
+    \begin{beamercolorbox}[wd=\paperwidth, ht=2.6ex, dp=1.4ex, leftskip=8mm, rightskip=8mm]{footline}
+      \textcolor{nbInk}{\bfseries\insertshorttitle}%
+      \hfill%
+      \begin{tikzpicture}[baseline=(F.base)]
+        \node[draw=nbInk, line width=0.7pt, fill=popMint, rounded corners=2pt,
+              inner xsep=5pt, inner ysep=1pt, font=\scriptsize\bfseries, text=nbInk] (F)
+              {\insertframenumber\,/\,\inserttotalframenumber};
+      \end{tikzpicture}
+    \end{beamercolorbox}
+  \fi
+}
+
+% ---------- Pop Section Divider ----------
+\AtBeginSection[]{
+  \begin{frame}[plain,noframenumbering]
+    \vfill
+    \sticker[popYellow]{SECTION 0\thesection}\par
+    \vspace{10pt}
+    \begin{tcolorbox}[enhanced, arc=3pt, colback=popLavender!75!white, colframe=nbInk,
+      boxrule=1.3pt, shadow={4.5pt}{-4.5pt}{0pt}{fill=nbInk},
+      left=14pt, right=14pt, top=14pt, bottom=14pt]
+      {\fontsize{24}{28}\selectfont\bfseries\color{nbInk}\insertsectionhead\par}
+    \end{tcolorbox}
+    \vfill
+  \end{frame}
+}
+
+% ---------- Uniform Bold-Bordered Pop Card Blocks ----------
+\tcbset{
+  nbcard/.style={
+    enhanced, arc=3pt, boxrule=1.1pt, colframe=nbInk,
+    shadow={2.8pt}{-2.8pt}{0pt}{fill=nbInk},
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    toptitle=3.5pt, bottomtitle=3pt,
+    fonttitle=\bfseries\small, coltitle=nbInk,
+    titlerule=0.9pt, titlerule style={nbInk},
+    before skip=5pt, after skip=5pt
+  }
+}
+
+\setbeamertemplate{block begin}{%
+  \begin{tcolorbox}[nbcard, colback=white, colbacktitle=popSky, title={\insertblocktitle}]
+}
+\setbeamertemplate{block end}{\end{tcolorbox}}
+
+\setbeamertemplate{block alerted begin}{%
+  \begin{tcolorbox}[nbcard, colback=white, colbacktitle=popCoral, title={\insertblocktitle}]
+}
+\setbeamertemplate{block alerted end}{\end{tcolorbox}}
+
+\setbeamertemplate{block example begin}{%
+  \begin{tcolorbox}[nbcard, colback=white, colbacktitle=popMint, title={\insertblocktitle}]
+}
+\setbeamertemplate{block example end}{\end{tcolorbox}}
+
+% ---------- Custom Signature Components ----------
+% \begin{popcard}[fillColor]{Title} ... \end{popcard}
+\newtcolorbox{popcard}[2][popYellow]{
+  nbcard, colback=#1!38!white, colbacktitle=#1, title={#2}
+}
+
+% \sticker[fillColor]{text}: punchy bordered sticker pill
+\newcommand{\sticker}[2][popYellow]{%
+  \begin{tikzpicture}[baseline=(S.base)]
+    \node[draw=nbInk, line width=0.8pt, fill=#1, rounded corners=2.5pt,
+          inner xsep=6pt, inner ysep=2pt, font=\scriptsize\bfseries, text=nbInk] (S) {#2};
+  \end{tikzpicture}%
+}
+
+% \hlmark[fillColor]{text}: highlighter marker inline emphasis
+\newcommand{\hlmark}[2][popYellow]{%
+  \tikz[baseline=(H.base)]\node[fill=#1, inner xsep=2.5pt, inner ysep=1pt,
+    rounded corners=1.5pt, text=nbInk](H){\strut\textbf{#2}};%
+}
+
+\mode<all>
+\endinput

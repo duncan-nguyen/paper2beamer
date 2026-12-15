@@ -10,6 +10,16 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
 
+% Semantic colors (colorblind-safe)
+\definecolor{positive}{HTML}{0173B2}
+\definecolor{negative}{HTML}{DE8F05}
+\definecolor{emphasis}{HTML}{029E73}
+\definecolor{neutral}{gray}{0.55}
+\definecolor{cbPurple}{HTML}{CC78BC}
+\newcommand{\pos}[1]{\textcolor{positive}{#1}}
+\newcommand{\con}[1]{\textcolor{negative}{#1}}
+\newcommand{\HL}[1]{\textcolor{emphasis}{#1}}
+
 % Macros
 \newcommand{\F}{\mathbb{F}}
 \newcommand{\B}{\{0,1\}}
@@ -22,7 +32,7 @@
 
 \title[Linear-Time Permutation Check]{Linear-Time Permutation Check}
 \subtitle{B\"unz, Chen \& DeStefano (2025)}
-\author{[name]}
+\author{Demo Speaker}
 \institute{Shanghai Jiao Tong University}
 \date{\today}
 
@@ -93,7 +103,7 @@ Prover builds an \textbf{accumulator} $z : \B^\mu \to \F$ with $z(0) = 1$ and
 \begin{frame}{Prior Art II: GKR-Style \& HyperPlonk}
 \textbf{GKR-style} [Spartan/SPARK]: View the grand product as a depth-$\log n$ circuit, use GKR [GKR08] to verify it.
 \begin{itemize}
-  \item \textcolor{green!60!black}{Prover $\bigO(n)$} field ops; \textcolor{green!60!black}{no extra commitment} (removes the accumulator)
+  \item \pos{Prover $\bigO(n)$} field ops; \pos{no extra commitment} (removes the accumulator)
   \item \textbf{Drawback 1:} $\bigO(\log^2 n)$ rounds, proof size, and verifier time
   \item \textbf{Drawback 2:} Still soundness $n / |\F|$ (inherited from the product check)
   \item \textbf{Drawback 3:} Super-constant round GKR has Fiat--Shamir security concerns [KRS25]; significantly increases prover latency and implementation complexity
@@ -102,9 +112,9 @@ Prover builds an \textbf{accumulator} $z : \B^\mu \to \F$ with $z(0) = 1$ and
 \vspace{0.4em}
 \textbf{HyperPlonk} [CBBZ23]: Sumcheck-based with degree-$\mu$ arithmetization $\wt{1}_\sigma(X,Y) = \prod_{i=1}^{\mu} \eq(\wt{\sigma}_i(X), Y_i)$.
 \begin{itemize}
-  \item \textcolor{green!60!black}{Better soundness:} $\bigO(\log^2 n / |\F|)$ via Schwartz--Zippel on the sumcheck
-  \item \textcolor{red}{Prover $\bigO(n \log^2 n)$:} Degree $\mu$ in $X$ $\Rightarrow$ computing each $\eq$ product costs $\bigO(\mu^2)$ per point
-  \item \textcolor{red}{Commits $\mu$ bit-oracles} $\wt{\sigma}_1, \ldots, \wt{\sigma}_\mu$ (each size $n$) during preprocessing
+  \item \pos{Better soundness:} $\bigO(\log^2 n / |\F|)$ via Schwartz--Zippel on the sumcheck
+  \item \con{Prover $\bigO(n \log^2 n)$:} Degree $\mu$ in $X$ $\Rightarrow$ computing each $\eq$ product costs $\bigO(\mu^2)$ per point
+  \item \con{Commits $\mu$ bit-oracles} $\wt{\sigma}_1, \ldots, \wt{\sigma}_\mu$ (each size $n$) during preprocessing
 \end{itemize}
 \end{frame}
 
@@ -188,20 +198,20 @@ $\wt{1}_\sigma(X,Y) = \prod_{j=1}^{\ell} \wt{1}_j(X, Y^{(j)})$. Sumcheck degree 
 \begin{tikzpicture}[>=Stealth, font=\small]
   \draw[->, thick] (0,0) -- (12,0) node[right] {sumcheck degree};
   % Naive
-  \fill[blue!70] (0.8,-0.15) rectangle (1.8,0.15);
-  \node[above, blue!70] at (1.3,0.3) {\textbf{2}};
+  \fill[neutral!80] (0.8,-0.15) rectangle (1.8,0.15);
+  \node[above, neutral] at (1.3,0.3) {\textbf{2}};
   \node[below, font=\scriptsize, text width=2.8cm, align=center] at (1.3,-0.4) {Na\"ive Perm \\ $n^2$-ambient oracle \\ ($n$-sparse)};
   % BiPerm
-  \fill[green!60!black] (3.2,-0.15) rectangle (4.2,0.15);
-  \node[above, green!60!black] at (3.7,0.3) {\textbf{3}};
+  \fill[positive] (3.2,-0.15) rectangle (4.2,0.15);
+  \node[above, positive] at (3.7,0.3) {\textbf{3}};
   \node[below, font=\scriptsize, text width=2.5cm, align=center] at (3.7,-0.4) {\textbf{BiPerm} ($\ell\!=\!2$) \\ $n^{1.5}$-ambient oracle \\ ($n$-sparse)};
   % MulPerm
-  \fill[orange!80!black] (6,-0.15) rectangle (7.5,0.15);
-  \node[above, orange!80!black] at (6.75,0.3) {\textbf{$\sqrt{\mu}\!+\!1$}};
+  \fill[emphasis] (6,-0.15) rectangle (7.5,0.15);
+  \node[above, emphasis] at (6.75,0.3) {\textbf{$\sqrt{\mu}\!+\!1$}};
   \node[below, font=\scriptsize, text width=3cm, align=center] at (6.75,-0.4) {\textbf{MulPerm} ($\ell\!=\!\sqrt{\mu}$) \\ $n\log n$ oracle \\ (any PCS)};
   % HyperPlonk
-  \fill[red!70] (9.5,-0.15) rectangle (10.8,0.15);
-  \node[above, red!70] at (10.15,0.3) {\textbf{$\mu\!+\!1$}};
+  \fill[negative] (9.5,-0.15) rectangle (10.8,0.15);
+  \node[above, negative] at (10.15,0.3) {\textbf{$\mu\!+\!1$}};
   \node[below, font=\scriptsize, text width=2.5cm, align=center] at (10.15,-0.4) {HyperPlonk ($\ell\!=\!\mu$) \\ $\mu$ oracles, each $n$ \\ prover $O(n\log^2 n)$};
 \end{tikzpicture}
 \end{center}
@@ -266,8 +276,8 @@ But each has only $n$ non-zero entries (= $n$-\textbf{sparse}).
 \toprule
 PCS family & Cost driver & BiPerm compatibility \\
 \midrule
-Sparse-friendly (Dory, KZH) & sparsity $n$ & \textcolor{green!60!black}{\textbf{good fit}} \\
-Dense (KZG, FRI-based) & full table $n^{1.5}$ & \textcolor{red}{\textbf{too costly}} \\
+Sparse-friendly (Dory, KZH) & sparsity $n$ & \pos{\textbf{good fit}} \\
+Dense (KZG, FRI-based) & full table $n^{1.5}$ & \con{\textbf{too costly}} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -485,32 +495,33 @@ Total table construction: $2^\ell \times \bigO(\ell) = \bigO(\ell \cdot 2^\ell)$
 \end{frame}
 
 \begin{frame}{Binary Check: Bucketing Revisited}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
 \textbf{Goal:} Prove $\wt{\sigma}_{[\mu]}(i, x) \in \{0,1\}$ for all $x \in \B^\mu$, $i \in [\mu]$.
 
-\vspace{0.3em}
-Define $h(x, i) := \wt{\sigma}_{[\mu]}(i, x)\bigl(1 - \wt{\sigma}_{[\mu]}(i, x)\bigr)$.  Let $\mu' = \mu + \log\mu$.  Sumcheck:
+\vspace{0.2em}
+Define $h(x, i) := \wt{\sigma}_{[\mu]}(i, x)\bigl(1 - \wt{\sigma}_{[\mu]}(i, x)\bigr)$ and $\mu' = \mu + \log\mu$. Sumcheck (degree 3, na\"ive $\bigO(n\mu)$ mults):
 \[
   \sum_{x' \in \B^{\mu'}} \eq(x', s) \cdot h(x') = 0, \qquad s \leftarrow \F^{\mu'}
 \]
-Degree 3 in each variable $\Rightarrow$ na\"ive cost $\bigO(n\mu)$ multiplications.
 
-\vspace{0.4em}
-\textbf{Trick --- ``Prover buckets in their head'':} Fold the last $b$ variables of $h$ using partial sums with components of $s$:
+\vspace{0.2em}
+\textbf{Trick --- ``Prover buckets in their head'':} Fold the last $b$ variables of $h$ with components of $s$:
 \[
   h^{(b)}(x', s'') = \sum_{z \in \B^b} h(x' \| z) \cdot \eq(z, s'')
+  \;\implies\;
+  \sum_{x' \in \B^{\mu'-b}} \eq(x', s_{[:\mu'-b]}) \cdot h^{(b)}(x', s_{[-b:]}) = 0
 \]
-Replace sumcheck target with $\sum_{x' \in \B^{\mu'-b}} \eq(x', s_{[:\mu'-b]}) \cdot h^{(b)}(x', s_{[-b:]}) = 0$.
 
-\vspace{0.4em}
-\textbf{Why it helps:} Same as MulPerm --- $\wt{\sigma}_{[\mu]}$ is binary-valued, so in round $k$, $h^{(b)}$ has $\le 2^{2^{b+k}}$ polynomial identities.  Set $b = \log\mu' - k - 2$:
+\vspace{0.2em}
+\textbf{Complexity} ($b = \log\mu' - k - 2$; $\le 2^{2^{b+k}}$ polynomial identities in round $k$):
 \begin{itemize}
-  \item Multiplications: $8 \cdot 2^{2^{\log\mu'-2}} = 8(n\mu)^{1/4}$ per round $\Rightarrow$ $o(n)$ total.
-  \item Additions: $2^{\mu' - \log\mu' + 2}$ per round $\Rightarrow$ $\bigO(n \log\log n)$ over $\log\mu'$ rounds.
+  \item Multiplications: $8 \cdot 2^{2^{\log\mu'-2}} = 8(n\mu)^{1/4}$ per round $\Rightarrow$ $o(n)$ total; switch to direct after $\log\mu'$ rounds.
+  \item Additions: $2^{\mu' - \log\mu' + 2}$ per round $\Rightarrow$ $\bigO(n \log\log n)$ total.
 \end{itemize}
-After $\log\mu'$ rounds, switch to direct (Collapse): remaining $o(n)$.
 
-\vspace{0.3em}
-\textbf{Lemma 9:} Binary check costs $n \cdot o(\log\log n)$ adds $+$ $o(n)$ mults $\Rightarrow$ \textbf{does not dominate} MulPerm.
+\vspace{0.15em}
+\textbf{Lemma 9:} Binary check costs $n \cdot o(\log\log n)$ adds $+$ $o(n)$ mults $\Rightarrow$ \pos{does not dominate} MulPerm.
 \end{frame}
 
 \begin{frame}{Generalization to Lookups}
@@ -605,6 +616,99 @@ HyperPlonk & $\bigO(n\log^2 n)$ & $\bigO(\log n)$ & $\bigO(\log^2 n/|\F|)$ & any
 \vspace{0.8em}
 \centering
 \small Reference: B\"unz, Chen \& DeStefano, \emph{Linear-Time Permutation Check}, 2025.
+\end{frame}
+
+\begin{frame}{References}
+\begin{thebibliography}{9}
+\small
+\bibitem{bcd25} B.\ B\"unz, J.\ Chen, Z.\ DeStefano, ``Linear\*-Time Permutation Check,'' NYU, 2025.
+\bibitem{gwc19} A.\ Gabizon, Z.\ J.\ Williamson, O.\ Ciobotaru, ``PLONK: Permutations over Lagrange-bases for Oecumenical Noninteractive arguments of Knowledge,'' ePrint 2019/953.
+\bibitem{cbbz23} B.\ Chen, B.\ B\"unz, D.\ Boneh, Z.\ Zhang, ``HyperPlonk: Plonk with Linear-Time Prover and High-Degree Custom Gates,'' EUROCRYPT '23.
+\bibitem{setty20} S.\ Setty, ``Spartan: Efficient and general-purpose zkSNARKs without trusted setup,'' CRYPTO '20.
+\bibitem{gkr08} S.\ Goldwasser, Y.\ T.\ Kalai, G.\ N.\ Rothblum, ``Delegating Computation: Interactive Proofs for Muggles,'' STOC '08.
+\bibitem{lfkn90} C.\ Lund, L.\ Fortnow, H.\ Karloff, N.\ Nisan, ``Algebraic Methods for Interactive Proof Systems,'' FOCS '90.
+\end{thebibliography}
+\end{frame}
+
+\begin{frame}[plain]
+\vfill
+\begin{center}
+{\Large\bfseries Thank You}\\[12pt]
+{\large Questions \& Discussion}\\[18pt]
+{\small Demo Speaker $\mid$ Shanghai Jiao Tong University}
+\end{center}
+\vfill
+\end{frame}
+
+% ============================================================
+% BACKUP SLIDES
+% ============================================================
+\appendix
+
+\begin{frame}{Backup Slides}
+\begin{center}
+{\large\textcolor{neutral}{Supplementary Technical Details for Q\&A}}
+\end{center}
+\end{frame}
+
+\begin{frame}{Backup: MulPerm Parameter Trade-Off ($\ell$ Selection)}
+\textbf{Prover cost across the two sumchecks as a function of $\ell$:}
+\[
+  T_{\mathrm{prover}}(\ell) = n \cdot \widetilde{\bigO}\!\left(\ell + \frac{\mu}{\ell}\right) + \ell \cdot 2^\ell, \qquad \mu = \log n.
+\]
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Choice of $\ell$ & Sumcheck 1 & Sumcheck 2 & Collapse ($\ell 2^\ell$) \\
+\midrule
+$\ell = 2$ (BiPerm-like) & $\bigO(n)$ & $n \cdot \widetilde{\bigO}(\mu)$ & $\bigO(1)$ \\
+$\ell = \sqrt{\mu}$ (\textbf{MulPerm}) & $n \cdot \widetilde{\bigO}(\sqrt{\mu})$ & $n \cdot \widetilde{\bigO}(\sqrt{\mu})$ & $\sqrt{\mu}\,2^{\sqrt{\mu}} = o(n)$ \\
+$\ell = \mu$ (HyperPlonk) & $n \cdot \widetilde{\bigO}(\mu)$ & none (direct) & $n\mu$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+Balancing $\ell = \mu/\ell \implies \ell = \sqrt{\log n}$ minimizes asymptotic prover cost while keeping collapse sublinear.
+\end{frame}
+
+\begin{frame}{Backup: Soundness Comparison Across Field Sizes}
+For $n = 2^{32}$ ($\mu = 32$):
+\vspace{4pt}
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Protocol & Soundness Error & $|\F| = 2^{64}$ & $|\F| = 2^{128}$ \\
+\midrule
+Grand Product (Plonk) & $n / |\F|$ & \con{$2^{-32}$} & $2^{-96}$ \\
+GKR-style (Spartan) & $n / |\F|$ & \con{$2^{-32}$} & $2^{-96}$ \\
+\textbf{BiPerm} & $\bigO(\log n / |\F|)$ & \pos{$\approx 2^{-57}$} & \pos{$\approx 2^{-121}$} \\
+\textbf{MulPerm} & $\bigO(\mu^{1.5} / |\F|)$ & \pos{$\approx 2^{-56}$} & \pos{$\approx 2^{-120}$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\HL{Takeaway:} Polylogarithmic soundness avoids repeating the grand-product check over small fields (e.g., 64-bit Goldilocks) or extension fields of higher degree.
+\end{frame}
+
+\begin{frame}{Backup: Summary of Core Lemmas \& Theorems}
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Statement & Role in Construction \\
+\midrule
+Lemma 4 & Permutation $\leftrightarrow$ $\sum_x f(x)\wt{1}_\sigma(x,\alpha) = g(\alpha)$ & Unifying sumcheck reduction \\
+Theorem 4 & BiPerm: $\bigO(n)$ prover, sparse PCS & Optimal prover with sparse PCS \\
+Lemma 5 & Evaluate $\wt{p}$ in $\mu \cdot n^{1/\ell} = o(n)$ mults & Fast MulPerm table setup \\
+Algorithm 11 & Collapse $\{0,1\}$-table in $\ell \cdot 2^\ell = o(n)$ & Bucket $\to$ direct handoff \\
+Theorem 5 & MulPerm: $n\widetilde{\bigO}(\sqrt{\log n})$, any PCS & Universal near-linear permcheck \\
+Theorem 6 & Prover-provided $\sigma$ via triple-sumcheck & Dynamic memory checking \\
+Theorem 7 & MulLookup: $n\widetilde{\bigO}(\sqrt{\log T})$ for $T \le n$ & General table lookups \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{frame}
 
 \end{document}

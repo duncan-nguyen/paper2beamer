@@ -3,14 +3,26 @@
 Universal skill for academic Beamer presentations. Full lifecycle:
 **create → compile → review → polish → verify.**
 
-> This file is for OpenAI Codex CLI. For Claude Code, use `SKILL.md` instead.
-> Detailed rules for each section are in the `references/` subdirectory — read them when executing the corresponding action.
+> This file is for OpenAI Codex CLI. For Claude Code / Google Antigravity, use `SKILL.md` instead.
+> Detailed rules live in `references/`. Templates live in `templates/<id>/` (catalog in `templates/index.json`). Use `scripts/init_deck.py` to scaffold a deck and `scripts/validate.py` to verify it.
 
 ---
 
-## 0. REFERENCE PREAMBLE
+## 0. TEMPLATES & REFERENCE PREAMBLE
 
-When creating new slides, use this as the default preamble unless the user has a custom template.
+Scaffold any bundled preset in one command (automatically copies `template.tex` and any required `.sty` assets):
+
+```bash
+python3 scripts/init_deck.py <template-id> path/to/slides.tex
+```
+
+- `modern-minimal` *(default)* — `templates/modern-minimal/template.tex` (flat white canvas, `Inter`/`Lato` fallback, thin-bordered high-contrast cards, bottom progress bar).
+- `moloch-academic` — `templates/moloch-academic/template.tex` (Moloch/Metropolis dark-slate header, balanced pastel cards, `[standout]` pivot slides).
+- `clean-serif` — `templates/clean-serif/template.tex` (serif typography matched to math, understated indigo rules, numbered AMS theorems).
+- `terminal` — `templates/terminal/template.tex` + `beamerthemeterminal.sty` (retro monospaced B&W terminal style, `tbox`/`pbox`/`ibox`, `\terminalscreen`).
+- `classic-madrid` — `templates/classic-madrid/template.tex` (traditional Beamer `Madrid` preset).
+
+Minimal fallback preamble if creating inline:
 
 ```latex
 \documentclass[aspectratio=169,10pt]{beamer}
@@ -30,175 +42,117 @@ When creating new slides, use this as the default preamble unless the user has a
 % Semantic colors — use in BOTH text and TikZ for global consistency
 \definecolor{positive}{HTML}{0173B2}       % blue (correct, advantage)
 \definecolor{negative}{HTML}{DE8F05}       % orange (limitation, drawback)
-\definecolor{emphasis}{HTML}{029E73}        % green (highlight, key finding)
+\definecolor{emphasis}{HTML}{029E73}       % green (highlight, key finding)
 \definecolor{neutral}{gray}{0.55}          % muted context
-\definecolor{cbPurple}{HTML}{CC78BC}        % additional accent
+\definecolor{cbPurple}{HTML}{CC78BC}       % additional accent
 \newcommand{\pos}[1]{\textcolor{positive}{#1}}
 \newcommand{\con}[1]{\textcolor{negative}{#1}}
 \newcommand{\HL}[1]{\textcolor{emphasis}{#1}}
 ```
 
 **Rules:**
-- **Always `10pt`** — `11pt` or `12pt` produces oversized, sparse slides.
-- **Always `aspectratio=169`** — modern projectors are 16:9.
-- **Default presenter**: `\author{Presenter: [name]}` and `\institute{Shanghai Jiao Tong University}`. Override only if user specifies otherwise.
-- If user provides a custom preamble, header file, or theme: use theirs.
-- Add domain-specific macros (e.g. `\newcommand{\F}{\mathbb{F}}`) as needed.
-- **Algorithm/code packages** (add only when needed):
-  - Algorithms: `\usepackage[ruled,lined]{algorithm2e}` — set `\SetAlgoLined`, `\DontPrintSemicolon`
-  - Code listings: `\usepackage{listings}` — set `basicstyle=\ttfamily\small`, max 10 lines per slide
-  - Pseudocode: `\usepackage{algorithmic}` — simpler than algorithm2e, suitable for short procedures
-- **Data plotting** (add only when needed):
-  - `\usepackage{pgfplots}` + `\pgfplotsset{compat=1.18}` — data-driven plots
-  - `\usepackage{subcaption}` — multiple subfigures via `\begin{subfigure}{0.48\textwidth}`
-- **Theorem environments**: Beamer provides `theorem`, `lemma`, `corollary`, `definition`, `example`, `proof` out of the box.
+- **Always `10pt`** and **`aspectratio=169`** (produces `453.54 x 255.12 pts`).
+- **Default presenter:** ask the user during Phase 1; if unspecified, use `\author{Presenter: [name]}` / `\institute{Shanghai Jiao Tong University}` temporarily and remind the user to replace placeholders before delivery.
+- **Never redefine `\neg`** (`\renewcommand{\neg}` breaks standard math negation `$\neg$`). Always use `\con{}`.
+- **Fonts & multilingual (XeLaTeX):** add `\usepackage{fontspec}` for custom system fonts (or `\usepackage{xeCJK}` / `\usepackage{ctex}` for Chinese/CJK slides).
+- **Optional packages** (add only when needed):
+  - Citations: `\usepackage{natbib}` only if using `\citet`/`\citep`; otherwise use `\cite{...}`.
+  - Algorithms: `\usepackage[ruled,lined]{algorithm2e}`, `algorithmic`, or `listings` (max 10 lines/slide).
+  - Data plots & subfigures: `\usepackage{pgfplots}` (`\pgfplotsset{compat=1.18}`) and `\usepackage{subcaption}`.
+  - Theorems: Beamer provides `theorem`, `lemma`, `corollary`, `definition`, `example`, `proof` out of the box.
 
 ---
 
 ## 1. HARD RULES (Non-Negotiable)
 
-1. **No overlays** — never use `\pause`, `\onslide`, `\only`, `\uncover`. Use multiple slides for progressive builds, color emphasis for attention.
+1. **No overlays** — never use `\pause`, `\onslide`, `\only`, `\uncover`. Use multiple slides + `\textcolor{neutral}{}` to mute prior items.
 2. **Max 2 colored boxes per slide** — more dilutes emphasis.
 3. **Motivation before formalism** — every concept starts with "Why?" before "What?".
 4. **Worked example within 2 slides** of every definition.
-5. **XeLaTeX only** — never pdflatex.
-6. **Beamer .tex is the single source of truth** — TikZ diagrams, content, notation all originate here.
-7. **Verify after every task** — compile, check warnings, open PDF.
-8. **Telegraphic style** — keyword phrases, not full sentences. Slides are speaker prompts, not manuscripts.
-9. **Every slide earns its place** — each slide must contain at least one substantive element (formula, diagram, table, theorem, or algorithm). A slide with only 3 short bullets must be merged or enriched.
-10. **Box-interior overflow guard** — `alertblock`, `exampleblock`, and `block` add internal padding (~15% less width, ~12-16pt extra height). Content that fits on a bare slide can overflow inside a box. Rules:
-    - **Vertical overflow**: limit box content to **one display equation OR 2-3 short bullet items** — not both.
-    - **Horizontal overflow**: never use `\qquad` inside a box; use `\quad` or `,`.
-    - **Beamer suppresses overfull warnings inside blocks** — always visually verify every box in PDF.
-11. **Reference slide** — second-to-last slide (before Thank You) must be a **References** slide. Use `\begin{thebibliography}{9}` with `\small`.
-12. **Color and contrast standards** — text-background contrast ≥ 4.5:1 (WCAG AA). Never red+green binary contrasts. Semantic colors: `\pos{}` = positive (blue), `\con{}` = negative (orange), `\HL{}` = emphasis (green). Limit palette to 3-5 colors.
+5. **XeLaTeX only** — never `pdflatex`.
+6. **Beamer `.tex` is the single source of truth** — TikZ diagrams, content, and notation originate here.
+7. **Verify after every task** — compile, check logs (both `Overfull \hbox` and `Overfull \vbox`), validate, inspect PDF.
+8. **Telegraphic style** — keyword phrases (≤ 2 lines / ~15 words per bullet), not full sentences.
+9. **Every slide earns its place** — each slide must contain at least one substantive element (formula, diagram, table, theorem, or algorithm). Pure text-only slides ≤ 30% of deck.
+10. **Box-interior overflow guard** — `alertblock`/`exampleblock`/`block` add internal padding (~15% less width, ~12–16pt extra height), and **Beamer suppresses overflow warnings inside blocks**. Limit box content to one display equation OR 2–3 short bullets (not both), never use `\qquad` or aggressive `\vspace{-Xpt}` inside a box, and visually verify every box in PDF.
+11. **Reference slide** — second-to-last main slide (before Thank You) must be **References** (`\begin{thebibliography}{9}` with `\small`).
+12. **Color and contrast standards** — WCAG AA contrast ≥ 4.5:1. Never red+green binary contrasts. Use `\pos{}` (blue), `\con{}` (orange), `\HL{}` (green), `neutral` (gray). Limit palette to 3–5 colors.
 13. **Visual hierarchy in font sizes** — never use `\tiny` for any user-facing content.
-14. **Backup slides** — after Thank You, include 3-5 backup slides for anticipated questions. Use `\appendix` before backup section. Backup slides do NOT count toward timing.
-15. **Columns layout** — use `\begin{columns}[T]` + `\column{W\textwidth}`. Rules:
-    - Comparison: two columns at `0.48\textwidth` each (0.04 gap).
-    - Figure + text: figure `0.45-0.55`, text `0.40-0.50`, gap `0.05`.
-    - Three columns max: each `≤ 0.30\textwidth`, only for short items.
-    - Never nest columns. Always `[T]` (top-align).
+14. **Backup slides** — after Thank You, include 3–5 backup slides under `\appendix`. Not counted toward talk timing.
+15. **Columns & side-by-side box balance** — `\begin{columns}[T]` + `\column{W\textwidth}`: two columns `0.48` + `0.48`, figure+text `0.45–0.55` + `0.40–0.50`, max 3 columns (each `≤ 0.30`). Never nest columns. When placing two boxes side-by-side horizontally, enforce **equal width (`0.48\textwidth`) and equal height** via `\eqboxrow{<id>}` and maintain crisp border/fill contrast against the background (no thick left-stripe bars).
 
 ---
 
 ## 2. ACTIONS
 
-Parse the user's request to determine which action to run. If no action specified, ask.
+Parse the user's request to determine which action to run. If unspecified, ask.
 
 ### 2.1 `compile [file]`
 
-3-pass XeLaTeX + bibtex for full citation resolution.
+3-pass XeLaTeX (+ `bibtex` if using an external `.bib` file):
 
 ```bash
 xelatex -interaction=nonstopmode FILE.tex
-bibtex FILE
+# Run bibtex FILE only if the deck uses \bibliography{...}
 xelatex -interaction=nonstopmode FILE.tex
 xelatex -interaction=nonstopmode FILE.tex
 ```
 
-Post-compile checks:
-- Grep log for `Overfull \\hbox` warnings (count and locations)
-- Grep for `Undefined control sequence` or `undefined citations`
-- Grep for `Label(s) may have changed`
-- Open PDF for visual verification
-- Report: success/failure, overfull count, undefined items, page count
+Post-compile checks (or run `python3 scripts/validate.py FILE.tex`):
+- Check `.log` for errors, `Overfull \hbox` (> 10pt critical), `Overfull \vbox` (> 5pt critical)
+- Check for `Undefined control sequence`, undefined citations/references, `Label(s) may have changed`
+- Report: exit status, `Overfull \hbox` & `Overfull \vbox` counts/max, undefined items, page count
 
 ### 2.2 `create [topic]`
 
-Collaborative, iterative lecture creation with strict phase gates.
+Collaborative, iterative lecture creation with strict phase gates:
+**Material Analysis → Needs Interview → Structure Plan (Gate) → Draft → Figures → Quality Loop.**
 
-**Phases:** Material Analysis → Needs Interview → Structure Plan → Draft → Figures → Quality Loop
+See `references/create-workflow.md` for the complete Phase 0–5 workflow.
 
-See `references/create-workflow.md` for the complete Phase 0-5 workflow, including:
-- Phase 0: Material analysis (read papers, extract key content)
-- Phase 1: Needs interview (duration, audience, content scope)
-- Phase 2: Structure plan (detailed outline, user approval gate)
-- Phase 3: Draft (writing style, math patterns, density constraints, batch workflow)
-- Phase 4: Figures (TikZ, data visualization, pgfplots)
-- Phase 5: Quality loop (compile → self-review → score → fix, iterative)
-
-**Key constraints during creation:**
-- Material input: `.md` is supported. When Markdown and PDF are both provided, use Markdown for semantic structure/text and the PDF for figures, page context, and visual reference. If PDF parsing is weak, suggest optional PDF-to-Markdown conversion rather than requiring it.
-- Slide count heuristic: ~1 slide per 1.5-2 min
-- Content density: ≤ 7 bullets, ≤ 2 equations, ≤ 5 new symbols, ≤ 2 colored boxes per slide
-- Lower bounds: each slide needs at least one substantive element; pure text-only ≤ 30% of deck
+- Material input: `.md`, `.pdf`, or both (prefer `.md` for semantic structure/text and `.pdf` for figures/visual reference).
+- Slide count heuristic: ~1 slide per 1.5–2 min.
+- Content density: ≤ 7 bullets, ≤ 2 equations, ≤ 5 new symbols, ≤ 2 colored boxes per slide.
+- Tables: `booktabs`, centered in `\begin{center}...\end{center}`, separated from title bar.
 - Quality score starts at 100, deduct per issue. Target ≥ 90 to deliver.
 
 ### 2.3 `review [file]` or `proofread [file]`
 
-Read-only proofreading report, no file edits. See `references/review-actions.md` for details.
-
-**5 check categories:** Grammar, Typos, Overflow, Consistency, Academic quality.
-
-**Report format per issue:**
-```
-### Issue N: [Brief description]
-- **Location:** [slide title or line number]
-- **Current:** "[exact text]"
-- **Proposed:** "[fix]"
-- **Category / Severity:** [Category] / [High|Medium|Low]
-```
+Read-only proofreading across 5 categories: **Grammar, Typos (incl. placeholders), Overflow, Consistency, Academic quality**. See `references/review-actions.md`.
 
 ### 2.4 `audit [file]`
 
-Visual layout audit. Read-only report. See `references/review-actions.md` for details.
-
-**Check dimensions:** Overflow, Font consistency, Box fatigue, Spacing, Layout.
-
-**Spacing-first fix principle (priority order):**
-1. Reduce vertical spacing
-2. Consolidate lists
-3. Move displayed equations inline
-4. Reduce image/table size with `\resizebox`
-5. **Last resort:** `\footnotesize` (never `\tiny`)
+Read-only visual layout audit (Overflow, Font consistency, Box fatigue, Spacing, Layout) with spacing-first fix priority. See `references/review-actions.md`.
 
 ### 2.5 `pedagogy [file]`
 
-Holistic pedagogical review with 13 validation patterns. Read-only report. See `references/review-actions.md` for details.
-
-**13 patterns:** Motivation before formalism, Incremental notation, Worked examples, Progressive complexity, Fragment reveals, Standout slides, Two-slide theorem strategy, Semantic colors, Box hierarchy, Box fatigue, Socratic embedding, Visual-first, Side-by-side comparisons.
+Read-only pedagogical review validating 13 patterns + deck-level checks. See `references/review-actions.md`.
 
 ### 2.6 `tikz [file]`
 
-TikZ diagram review and SVG extraction. See `references/tikz-standards.md` for quality standards and common patterns.
-
-**Key rules:**
-- Labels NEVER overlap with curves, lines, dots, or other labels
-- ALL marked points on curves computed via `\pgfmathsetmacro` — no hardcoded y-values
-- Visual semantics: solid=observed, dashed=counterfactual, filled=observed, hollow=counterfactual
-- Standard scale: `[scale=1.1]` for full-width, safe defaults for mixed slides: `xscale=0.5-0.7`, `yscale=0.4-0.6`
+TikZ diagram review and SVG extraction. See `references/tikz-standards.md`.
+- Compute ALL curve points/intersections via `\pgfmathsetmacro` — no hardcoded y-values.
+- Bounding box height: `(max y - min y) * yscale * 10 mm` against ~70mm usable height on mixed slides.
 
 ### 2.7 `excellence [file]`
 
-Comprehensive multi-dimensional review. See `references/review-actions.md` for details.
-
-Dispatch parallel review tasks covering:
-1. **Visual audit** — overflow, font consistency, box fatigue, spacing, transitions
-2. **Pedagogical review** — 13 patterns + deck-level checks
-3. **Proofreading** — grammar, typos, citations, notation, academic quality
-4. **TikZ review** (if applicable) — label overlaps, geometric accuracy, visual semantics
-5. **Domain review** (optional) — substantive correctness
-
-Synthesize a combined report with quality score: EXCELLENT / GOOD / NEEDS WORK / POOR.
+Comprehensive multi-dimensional review dispatching parallel review tasks (Visual audit, Pedagogical review, Proofreading, TikZ review, optional Domain review) and synthesizing a combined report (`EXCELLENT / GOOD / NEEDS WORK / POOR`). See `references/review-actions.md`.
 
 ### 2.8 `devils-advocate [file]`
 
-Challenge slide design with 5-7 specific pedagogical questions across categories: Ordering, Prerequisites, Gaps, Alternative presentations, Notation conflicts, Cognitive load, Standalone readability.
+Challenge slide design with 5–7 specific pedagogical questions across 7 categories. See `references/review-actions.md`.
 
 ### 2.9 `visual-check [file]`
 
-PDF-based visual verification. Convert compiled PDF to images, then inspect each slide for: text overflow, box-interior overflow, legibility, table/equation fit, TikZ label overlaps, font consistency, contrast, visual clutter.
+Convert compiled PDF to 200 DPI images (`fitz` or `pdftoppm`) and inspect each slide for edge/box overflow, legibility, table/equation fit, and TikZ overlaps. See `references/review-actions.md`.
 
 ### 2.10 `validate [file] [duration]`
 
-Automated quantitative validation. See `references/review-actions.md` for details.
-
-Checks: slide count vs. duration, aspect ratio, file size, compilation health (overfull hbox, undefined refs), source code static checks (no overlays, no `\tiny`, references slide present).
+Automated quantitative validation via `python3 scripts/validate.py FILE.tex [DURATION_MIN]`. Checks slide count vs. duration, 16:9 aspect ratio (`453.54 x 255.12 pts`), file size, `.log` health (`Overfull \hbox` + `Overfull \vbox`, undefined refs), and `.tex` hard rules. See `references/review-actions.md`.
 
 ### 2.11 `extract-figures [pdf] [pages]`
 
-Extract figures from paper PDFs for direct inclusion in slides. Uses PDF reading tools to identify and extract images, saves to `figures/` directory, generates ready-to-paste LaTeX snippets with proper attribution and cropping guidance.
+Extract figures from paper PDFs via `pdftoppm` / `pdfimages` (or `pdf-mcp` if configured), save to `figures/fig-<label>.png`, clean up temporary page renders, and generate attributed LaTeX snippets (`\cite{...}`). See `references/review-actions.md`.
 
 ---
 
@@ -211,29 +165,21 @@ Start at 100. Deduct per issue:
 | Critical | Compilation failure | -100 |
 | Critical | Equation overflow (slide or box-interior) | -20 |
 | Critical | TikZ diagram overflows slide boundary | -15 per diagram |
-| Critical | Undefined control sequence / citation | -15 |
-| Critical | Overfull hbox > 10pt | -10 |
+| Critical | Undefined control sequence / citation / reference | -15 |
+| Critical | `Overfull \hbox` > 10pt or `Overfull \vbox` > 5pt | -10 |
 | Major | Content overflow inside colored box (visual-only) | -10 per box |
 | Major | TikZ marked points not on curve (hardcoded y-values) | -8 per diagram |
-| Major | Sparse slide (≤3 items, no math/diagram) | -5 per slide |
+| Major | Sparse slide (≤ 3 items, no math/diagram) | -5 per slide |
 | Major | TikZ label overlap | -5 |
 | Major | Missing references slide | -5 |
-| Major | Table `\toprule` visually merged with title bar (no spacing after frame title) | -5 per slide |
+| Major | Table `\toprule` visually merged with title bar | -5 per slide |
+| Major | Unreplaced placeholders (`[name]`, `[TODO]`, etc.) | -5 |
 | Major | Table not centered (standalone table without `\begin{center}`) | -3 per table |
 | Major | Notation inconsistency | -3 |
-| Minor | `\vspace` overuse (>3 per slide) | -1 |
+| Minor | `\vspace` overuse (> 3 per slide) | -1 |
 | Minor | Font size reduction (`\footnotesize` etc.) | -1 per slide |
 
-**Thresholds:** ≥ 90 Ready | 80-89 Acceptable | < 80 Must fix
-
-**Excellence review rubric (multi-dimensional):**
-
-| Score | Critical | Medium | Meaning |
-|-------|----------|--------|---------|
-| Excellent | 0-2 | 0-5 | Ready to present |
-| Good | 3-5 | 6-15 | Minor refinements |
-| Needs Work | 6-10 | 16-30 | Significant revision |
-| Poor | 11+ | 31+ | Major restructuring |
+**Thresholds:** `≥ 90` Ready | `80–89` Acceptable | `< 80` Must fix.
 
 ---
 
@@ -243,9 +189,9 @@ Start at 100. Deduct per issue:
 
 ```
 [ ] Compiled without errors (xelatex exit code 0)
-[ ] No overfull hbox > 10pt
-[ ] All citations resolve
-[ ] PDF opens and renders correctly
+[ ] No Overfull \hbox > 10pt and no Overfull \vbox > 5pt
+[ ] All citations and cross-references resolve
+[ ] scripts/validate.py passes (no hard-rule violations)
 [ ] Visual spot-check of modified slides
 ```
 
@@ -253,31 +199,22 @@ Start at 100. Deduct per issue:
 
 ## 5. DOMAIN REVIEW (Template)
 
-For substantive correctness, review through 5 lenses:
-
+Review substantive correctness through 5 lenses:
 1. **Assumption stress test** — all assumptions stated, sufficient, necessary?
 2. **Derivation verification** — each step follows? Decomposition sums to whole?
 3. **Citation fidelity** — slide accurately represents cited paper?
 4. **Code-theory alignment** — code implements exact formula from slides?
-5. **Backward logic check** — read conclusion→setup, every claim supported?
+5. **Backward logic check** — read conclusion → setup, every claim supported?
 
-Severity: CRITICAL = math wrong. MAJOR = missing assumption. MINOR = could be clearer.
+Severity: `CRITICAL` = math wrong | `MAJOR` = missing assumption | `MINOR` = could be clearer.
 
 ---
 
 ## 6. TROUBLESHOOTING
 
-**`! Undefined control sequence. \llbracket`**
-Add `\usepackage{stmaryrd}` to preamble. Or define `\newcommand{\llbracket}{[\![}` as fallback.
-
-**`Overfull \vbox` on a specific slide**
-Fix priority: reduce `\vspace` → shorten text → split slide → `\small` on one element → `\footnotesize` (last resort, never `\tiny`).
-
-**`Font "XXX" not found` with XeLaTeX**
-Use `fc-list | grep "FontName"` to check. Fall back to Latin Modern.
-
-**Equations overflow slide width**
-Use `\begin{align}` with line breaks → introduce intermediate variables → `\resizebox` as last resort.
-
-**Content visually overflows inside blocks but 0 compiler warnings**
-Beamer suppresses overflow warnings inside block environments. Vertical: remove `\vspace{-Xpt}`, limit box to one equation OR few bullets. Horizontal: replace `\qquad` with `\quad`, break equation. Always visually verify every colored box in PDF.
+- **`! Undefined control sequence. \llbracket`**: add `\usepackage{stmaryrd}` or `\newcommand{\llbracket}{[\![}`.
+- **`! Undefined control sequence. \citet`**: add `\usepackage{natbib}` or use `\cite{...}`.
+- **`Overfull \vbox` on a slide**: reduce `\vspace` → shorten text/figure height → split slide → `\small` on one element → `\footnotesize` (never `\tiny`).
+- **`Font "XXX" not found` or missing CJK glyphs (XeLaTeX)**: check `fc-list | grep "FontName"`; load `fontspec` / `xeCJK` or fall back to Latin Modern.
+- **Equations overflow slide width**: `\begin{align}` with line breaks → intermediate variables → `\resizebox` as last resort.
+- **Content visually overflows inside blocks with 0 compiler warnings**: Beamer suppresses block overflow warnings. Remove negative `\vspace`, limit box to one equation OR few short bullets, replace `\qquad` with `\quad`, and verify visually in PDF.

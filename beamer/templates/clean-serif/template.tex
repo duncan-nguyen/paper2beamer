@@ -1,0 +1,264 @@
+% !TEX program = xelatex
+% ============================================================
+% Template: clean-serif (Pure Math, Cryptography & Theory Lectures)
+% Features: Academic serif typography seamlessly matched to math, numbered AMS
+%           theorems, understated indigo accent, generous margins, zero clutter.
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% --- Typography: Serif body matching math equations ---
+\usefonttheme{serif}
+\usepackage{fontspec}
+\IfFontExistsTF{Libertinus Serif}{
+  \setmainfont{Libertinus Serif}
+}{
+  \IfFontExistsTF{TeX Gyre Pagella}{
+    \setmainfont{TeX Gyre Pagella}
+  }{}
+}
+
+% --- Core packages ---
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{stmaryrd}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{appendixnumberbeamer}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+
+% --- Palette (Academic Indigo + colorblind-safe semantics) ---
+\definecolor{ink}{HTML}{1C1F26}            % warm charcoal body text
+\definecolor{indigo}{HTML}{1B365D}         % understated academic primary
+\definecolor{muted}{HTML}{5C6673}          % metadata & running footer
+\definecolor{rulegray}{HTML}{D8DEE9}       % hairline rule
+\definecolor{paperTint}{HTML}{F6F8FB}      % soft theorem/block surface
+\definecolor{positive}{HTML}{0173B2}       % blue (positive / advantage)
+\definecolor{negative}{HTML}{DE8F05}       % orange (limitation / caveat)
+\definecolor{emphasis}{HTML}{029E73}       % green (highlight / key result)
+\definecolor{neutral}{gray}{0.52}          % muted context
+\definecolor{cbPurple}{HTML}{CC78BC}       % secondary accent
+
+\newcommand{\pos}[1]{\textcolor{positive}{#1}}
+\newcommand{\con}[1]{\textcolor{negative}{#1}}
+\newcommand{\HL}[1]{\textcolor{emphasis}{#1}}
+
+% --- Layout & Beamer styling ---
+\setbeamersize{text margin left=9mm, text margin right=9mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{theorems}[numbered]
+
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=indigo}
+\setbeamercolor{title}{fg=indigo}
+\setbeamercolor{subtitle}{fg=muted}
+\setbeamercolor{frametitle}{fg=indigo, bg=white}
+\setbeamercolor{itemize item}{fg=indigo}
+\setbeamercolor{enumerate item}{fg=indigo}
+
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize, shape=\itshape}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+
+\setbeamertemplate{itemize item}{\small$\triangleright$}
+\setbeamertemplate{itemize subitem}{\small$\cdot$}
+
+% --- Classic Academic Title Page ---
+\setbeamertemplate{title page}{%
+  \vspace*{1.1cm}
+  \begin{center}
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+    \ifx\insertsubtitle\@empty\else
+      \vspace{0.25cm}
+      {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+    \fi
+    \vspace{0.55cm}
+    {\color{indigo}\rule{0.35\textwidth}{0.9pt}}\par
+    \vspace{0.55cm}
+    {\normalsize\insertauthor\par}
+    \vspace{0.15cm}
+    {\small\textcolor{muted}{\insertinstitute}\par}
+    \ifx\insertdate\@empty\else
+      \vspace{0.25cm}
+      {\small\textcolor{muted}{\insertdate}\par}
+    \fi
+  \end{center}
+}
+
+% --- Clean Frametitle with Thin Underline ---
+\setbeamertemplate{frametitle}{%
+  \vspace{0.32cm}
+  \begin{beamercolorbox}[wd=\textwidth, sep=0pt]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}
+  \vspace{2pt}
+  {\color{indigo!40}\hrule height 0.6pt}
+  \vspace{2pt}
+}
+
+% --- Understated Running Footer ---
+\setbeamertemplate{footline}{%
+  \ifnum\insertframenumber>1
+    \hspace{9mm}{\color{rulegray}\rule{\dimexpr\paperwidth-18mm\relax}{0.4pt}}\par
+    \begin{beamercolorbox}[wd=\paperwidth, ht=2.5ex, dp=1.4ex, leftskip=9mm, rightskip=9mm]{footline}
+      \textcolor{muted}{\insertshorttitle\ifx\insertsectionhead\@empty\else\ --- \insertsectionhead\fi}%
+      \hfill%
+      \textcolor{muted}{\insertframenumber\,/\,\inserttotalframenumber}
+    \end{beamercolorbox}
+  \fi
+}
+
+% --- Clean Section Divider ---
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \vfill
+    \begin{center}
+      {\small\scshape\textcolor{muted}{Section \thesection}}\\[6pt]
+      {\Large\bfseries\textcolor{indigo}{\insertsectionhead}}\\[8pt]
+      {\color{indigo}\rule{2.8cm}{0.9pt}}
+    \end{center}
+    \vfill
+  \end{frame}
+}
+
+% --- Refined Uniform Thin-Border Cards (works seamlessly for theorem/definition/block) ---
+\tcbset{
+  csblock/.style={
+    enhanced, boxrule=0.75pt, arc=2.5pt,
+    left=8pt, right=8pt, top=5pt, bottom=5pt,
+    toptitle=3.5pt, bottomtitle=3pt,
+    fonttitle=\bfseries\small,
+    titlerule=0.45pt,
+    before skip=6pt, after skip=6pt
+  }
+}
+% Use \eqboxrow{<unique-id>} inside \begin{columns}[T] so side-by-side boxes match exact height
+\newcommand{\eqboxrow}[1]{\tcbset{equal height group=#1}}
+
+\setbeamertemplate{block begin}{%
+  \begin{tcolorbox}[csblock, colback=indigo!7, colframe=indigo!55,
+                    colbacktitle=indigo!16, coltitle=indigo,
+                    titlerule style={indigo!35}, title={\insertblocktitle}]
+}
+\setbeamertemplate{block end}{\end{tcolorbox}}
+
+\setbeamertemplate{block alerted begin}{%
+  \begin{tcolorbox}[csblock, colback=negative!10, colframe=negative!70,
+                    colbacktitle=negative!22, coltitle=negative!75!black,
+                    titlerule style={negative!45}, title={\insertblocktitle}]
+}
+\setbeamertemplate{block alerted end}{\end{tcolorbox}}
+
+\setbeamertemplate{block example begin}{%
+  \begin{tcolorbox}[csblock, colback=emphasis!9, colframe=emphasis!60,
+                    colbacktitle=emphasis!20, coltitle=emphasis!80!black,
+                    titlerule style={emphasis!40}, title={\insertblocktitle}]
+}
+\setbeamertemplate{block example end}{\end{tcolorbox}}
+
+% Domain macros
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\eq}{\mathrm{eq}}
+
+% ============================================================
+% METADATA — Replace with your lecture details
+% ============================================================
+\title[Clean Serif Lecture]{Interactive Proofs \& Algebraic Reductions}
+\subtitle{Clean Serif Template for Pure Math, Theory \& Cryptography}
+\author{Alex Rivera}
+\institute{School of Mathematical Sciences, Research University}
+\date{Lecture 1 --- Spring 2026}
+
+\begin{document}
+
+% --- Title Slide ---
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% --- Section 1 ---
+\section{Core Definitions}
+
+\begin{frame}{Multilinear Extension (MLE)}
+  To verify claims over a Boolean hypercube $\{0,1\}^\mu$, lift functions to low-degree polynomials over $\F$:
+
+  \begin{definition}[Multilinear Extension]
+    For any $f : \{0,1\}^\mu \to \F$, its unique multilinear extension $\widetilde{f} : \F^\mu \to \F$ is
+    \[
+      \widetilde{f}(X) := \sum_{x \in \{0,1\}^\mu} f(x) \cdot \eq(x, X), \qquad
+      \eq(x, X) = \prod_{i=1}^{\mu} \bigl(x_i X_i + (1-x_i)(1-X_i)\bigr).
+    \]
+  \end{definition}
+
+  \vspace{2pt}
+  \begin{itemize}
+    \item \pos{Agreement:} $\widetilde{f}(x) = f(x)$ for all $x \in \{0,1\}^\mu$
+    \item \pos{Low degree:} degree $\le 1$ in each variable $X_i$ $\Rightarrow$ Schwartz--Zippel applies cleanly
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked Example: $\mu = 2$ Over $\F_5$}
+  Let $f(0,0)=1,\; f(0,1)=2,\; f(1,0)=0,\; f(1,1)=3$ over $\F_5$:
+  \[
+    \widetilde{f}(X_1, X_2) = (1-X_1)(1-X_2) + 2(1-X_1)X_2 + 3 X_1 X_2
+    = 1 - X_1 + X_2 + 2 X_1 X_2 \pmod 5.
+  \]
+
+  \vspace{4pt}
+  \begin{center}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Point $(X_1, X_2)$ & $(0,0)$ & $(0,1)$ & $(1,0)$ & $(2,3) \notin \{0,1\}^2$ \\
+    \midrule
+    $\widetilde{f}(X_1, X_2) \bmod 5$ & $1$ & $2$ & $0$ & \HL{$4$} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{4pt}
+  Evaluating at a single random point $r = (2,3) \in \F_5^2$ checks global identity with soundness error $\le \mu / |\F|$~\cite{sz80}.
+\end{frame}
+
+% --- References ---
+\begin{frame}{References}
+  \begin{thebibliography}{9}
+    \small
+    \bibitem{sz80} J.\ T.\ Schwartz, ``Fast probabilistic algorithms for verification of polynomial identities,'' \textit{JACM}, 1980.
+    \bibitem{lfkn90} C.\ Lund, L.\ Fortnow, H.\ Karloff, N.\ Nisan, ``Algebraic Methods for Interactive Proof Systems,'' \textit{FOCS}, 1990.
+  \end{thebibliography}
+\end{frame}
+
+% --- Thank You ---
+\begin{frame}[plain]
+  \vfill
+  \begin{center}
+    {\Large\bfseries\textcolor{indigo}{Thank You}}\\[10pt]
+    {\normalsize\textcolor{muted}{Questions \& Discussion}}\\[18pt]
+    {\small\textcolor{muted}{\insertauthor\ $\mid$ \insertinstitute}}
+  \end{center}
+  \vfill
+\end{frame}
+
+% ============================================================
+% BACKUP SLIDES
+% ============================================================
+\appendix
+
+\begin{frame}{Backup Slides}
+  \begin{center}
+    {\large\textcolor{muted}{Additional Lemmas \& Exercises}}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: Uniqueness of the MLE}
+  \begin{theorem}[Uniqueness]
+    Every function $f : \{0,1\}^\mu \to \F$ admits a unique multilinear polynomial $\widetilde{f} \in \F[X_1,\dots,X_\mu]$ agreeing with $f$ on $\{0,1\}^\mu$.
+  \end{theorem}
+  \begin{proof}[Proof sketch]
+    Existence follows from the Lagrange basis $\{\eq(x, X)\}_{x \in \{0,1\}^\mu}$. Uniqueness follows by dimension counting: both spaces have dimension $2^\mu$ over $\F$.
+  \end{proof}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,108 @@
+% !TEX program = xelatex
+% ============================================================
+% Template: classic-madrid (Classic Beamer Madrid — Backward-Compatible Preset)
+% Features: Traditional Beamer Madrid layout with 16:9, 10pt, colorblind-safe
+%           semantic macros, and appendixnumberbeamer.
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{stmaryrd}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{appendixnumberbeamer}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+
+% Semantic colors — use in BOTH text and TikZ for global consistency
+\definecolor{positive}{HTML}{0173B2}       % blue (correct, advantage)
+\definecolor{negative}{HTML}{DE8F05}       % orange (limitation, drawback)
+\definecolor{emphasis}{HTML}{029E73}       % green (highlight, key finding)
+\definecolor{neutral}{gray}{0.55}          % muted context
+\definecolor{cbPurple}{HTML}{CC78BC}       % additional accent
+\newcommand{\pos}[1]{\textcolor{positive}{#1}}
+\newcommand{\con}[1]{\textcolor{negative}{#1}}
+\newcommand{\HL}[1]{\textcolor{emphasis}{#1}}
+
+\title[Classic Madrid Deck]{Classic Madrid Academic Presentation}
+\subtitle{Traditional Beamer Preset with Semantic Color System}
+\author{Alex Rivera}
+\institute{Research University}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Motivation \& Overview}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+    \textbf{When to use \texttt{classic-madrid}:}
+    \begin{itemize}
+      \item Traditional university or department slide conventions
+      \item High-contrast frame title bar for bright lecture halls
+      \item Zero dependency on custom fonts or \texttt{tcolorbox}
+    \end{itemize}
+
+    \column{0.46\textwidth}
+    \begin{exampleblock}{Key Reminder}
+      Insert \texttt{\textbackslash vspace\{4pt\}} or framing text before a table so \texttt{\textbackslash toprule} never merges with the Madrid title bar.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Summary Table}
+  Framing text separates the table cleanly from the Madrid title bar:
+
+  \vspace{4pt}
+  \begin{center}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Variant} & \textbf{Runtime (s)} & \textbf{Score} \\
+    \midrule
+    Baseline~\cite{ref1} & 12.4 & 81.2 \\
+    \textbf{Proposed} & \pos{\textbf{3.1}} & \HL{\textbf{94.5}} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{References}
+  \begin{thebibliography}{9}
+    \small
+    \bibitem{ref1} A.\ Author et al., ``Reference Paper Title,'' \textit{Venue}, 2025.
+  \end{thebibliography}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \begin{center}
+    {\Large\bfseries Thank You}\\[12pt]
+    {\large Questions \& Discussion}
+  \end{center}
+  \vfill
+\end{frame}
+
+\appendix
+
+\begin{frame}{Backup Slides}
+  \begin{center}
+    {\large\textcolor{neutral}{Supplementary Material}}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: Implementation Notes}
+  \begin{itemize}
+    \item Compiled with XeLaTeX (\texttt{aspectratio=169}, \texttt{10pt})
+    \item Uses \texttt{\textbackslash pos\{\}}, \texttt{\textbackslash con\{\}}, and \texttt{\textbackslash HL\{\}} for WCAG AA colorblind-safe contrast
+  \end{itemize}
+\end{frame}
+
+\end{document}

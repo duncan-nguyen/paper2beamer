@@ -1,0 +1,242 @@
+% !TEX program = xelatex
+% ============================================================
+% Template: moloch-academic (Modern Metropolis/Moloch — Seminar & Thesis Defense)
+% Features: Uses Moloch (maintained Metropolis fork) with automatic fallback to
+%           Metropolis, slate-navy palette, frametitle progress bar, [standout] slides.
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% --- Theme: Moloch (fallback to Metropolis on older TeX Live) ---
+\IfFileExists{beamerthememoloch.sty}{
+  \usetheme{moloch}
+  \molochset{progressbar=frametitle}
+  \setbeamertemplate{page number in head/foot}[totalframenumber]
+}{
+  \usetheme[progressbar=frametitle, block=fill, numbering=fraction]{metropolis}
+}
+
+% --- Typography (XeLaTeX with graceful system font fallback) ---
+\usepackage{fontspec}
+\IfFontExistsTF{Inter}{
+  \setsansfont{Inter}[
+    UprightFont = * Regular,
+    BoldFont = * SemiBold,
+    ItalicFont = * Italic,
+    BoldItalicFont = * SemiBold Italic,
+    Scale = 0.94
+  ]
+}{
+  \IfFontExistsTF{Lato}{
+    \setsansfont{Lato}[Scale = 0.98]
+  }{}
+}
+\usefonttheme{professionalfonts}
+
+% --- Core packages ---
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{stmaryrd}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{appendixnumberbeamer}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+
+% --- Palette (Slate-Navy + colorblind-safe semantic colors) ---
+\definecolor{slateDark}{HTML}{1E293B}      % header / standout background
+\definecolor{positive}{HTML}{0173B2}       % blue (advantage / progress bar)
+\definecolor{negative}{HTML}{DE8F05}       % orange (limitation / alert)
+\definecolor{emphasis}{HTML}{029E73}       % green (highlight / example)
+\definecolor{neutral}{gray}{0.52}          % muted context
+\definecolor{cbPurple}{HTML}{CC78BC}       % additional accent
+
+\newcommand{\pos}[1]{\textcolor{positive}{#1}}
+\newcommand{\con}[1]{\textcolor{negative}{#1}}
+\newcommand{\HL}[1]{\textcolor{emphasis}{#1}}
+
+\setbeamercolor{palette primary}{bg=slateDark, fg=white}
+\setbeamercolor{frametitle}{bg=slateDark, fg=white}
+\setbeamercolor{progress bar}{fg=positive, bg=slateDark!20}
+\setbeamercolor{title separator}{fg=positive}
+\setbeamercolor{alerted text}{fg=negative!90!black}
+\setbeamercolor{example text}{fg=emphasis!90!black}
+
+% --- Refined Card Blocks (uniform border, balanced contrast, equal-height support) ---
+\tcbset{
+  molblock/.style={
+    enhanced, boxrule=0.75pt, arc=3pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    toptitle=4pt, bottomtitle=3.5pt,
+    fonttitle=\bfseries\small,
+    titlerule=0.45pt,
+    before skip=6pt, after skip=6pt
+  }
+}
+% Use \eqboxrow{<unique-id>} inside \begin{columns}[T] so side-by-side boxes match exact height
+\newcommand{\eqboxrow}[1]{\tcbset{equal height group=#1}}
+
+\setbeamertemplate{block begin}{%
+  \begin{tcolorbox}[molblock, colback=slateDark!7, colframe=slateDark!40,
+                    colbacktitle=slateDark!18, coltitle=slateDark,
+                    titlerule style={slateDark!28}, title={\insertblocktitle}]
+}
+\setbeamertemplate{block end}{\end{tcolorbox}}
+
+\setbeamertemplate{block alerted begin}{%
+  \begin{tcolorbox}[molblock, colback=negative!9, colframe=negative!55,
+                    colbacktitle=negative!22, coltitle=negative!70!black,
+                    titlerule style={negative!35}, title={\insertblocktitle}]
+}
+\setbeamertemplate{block alerted end}{\end{tcolorbox}}
+
+\setbeamertemplate{block example begin}{%
+  \begin{tcolorbox}[molblock, colback=emphasis!8, colframe=emphasis!50,
+                    colbacktitle=emphasis!20, coltitle=emphasis!70!black,
+                    titlerule style={emphasis!32}, title={\insertblocktitle}]
+}
+\setbeamertemplate{block example end}{\end{tcolorbox}}
+
+% Clean Moloch-style title page without \paperheight vbox overflow on 16:9
+\setbeamertemplate{title page}{%
+  \vspace*{1.1cm}
+  {\usebeamerfont{title}\color{slateDark}\bfseries\inserttitle\par}
+  \ifx\insertsubtitle\@empty\else
+    \vspace{0.22cm}
+    {\usebeamerfont{subtitle}\color{slateDark!80}\insertsubtitle\par}
+  \fi
+  \vspace{0.45cm}
+  {\color{positive}\rule{\textwidth}{0.8pt}}\par
+  \vspace{0.55cm}
+  {\usebeamerfont{author}\color{slateDark}\insertauthor\par}
+  \vspace{0.15cm}
+  {\usebeamerfont{institute}\color{slateDark!70}\small\insertinstitute\par}
+  \ifx\insertdate\@empty\else
+    \vspace{0.4cm}
+    {\usebeamerfont{date}\color{slateDark!75}\small\insertdate\par}
+  \fi
+}
+
+% ============================================================
+% METADATA — Replace with your talk details
+% ============================================================
+\title{Moloch Academic Presentation}
+\subtitle{Structured Narrative for Seminars, Journal Clubs \& Thesis Defenses}
+\author{Alex Rivera}
+\institute{Department of Computer Science, Research University}
+\date{Seminar 2026}
+
+\begin{document}
+
+% --- Title Slide ---
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% --- Section 1 ---
+\section{Background \& Motivation}
+
+\begin{frame}{Problem Formulation}
+  Every formal definition starts with \textbf{why} it matters before \textbf{what} it says.
+
+  \vspace{6pt}
+  \begin{columns}[T]
+    \eqboxrow{problem-cards}
+    \column{0.48\textwidth}
+    \begin{block}{Objective}
+      Given input distribution $\mathcal{D}$, minimize expected risk:
+      \[
+        \mathcal{L}(\theta) = \mathbb{E}_{(x,y)\sim \mathcal{D}}\bigl[\ell(f_\theta(x), y)\bigr]
+      \]
+    \end{block}
+
+    \column{0.48\textwidth}
+    \begin{alertblock}{Key Bottleneck}
+      Standard estimators incur \con{$O(N^2)$} complexity as context length grows:
+      \begin{itemize}
+        \item Quadratic memory in $N$
+        \item Prohibitive on long sequences
+      \end{itemize}
+    \end{alertblock}
+  \end{columns}
+
+  \vspace{6pt}
+  \textbf{Goal:} achieve \pos{$O(N \log N)$} runtime without sacrificing theoretical guarantees~\cite{ref1}.
+\end{frame}
+
+% --- Standout Pivot Slide (Moloch/Metropolis signature feature) ---
+\begin{frame}[standout]
+  Can we cut complexity from $O(N^2)$ to $O(N)$\\
+  using a single structural invariant?
+\end{frame}
+
+% --- Section 2 ---
+\section{Main Result}
+
+\begin{frame}{Trade-Off Curve (Computed Exactly via \texttt{\textbackslash pgfmathsetmacro})}
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+    \begin{center}
+    \begin{tikzpicture}[xscale=0.72, yscale=0.68]
+      \draw[-{Stealth}, thick] (0,0) -- (7.2,0) node[right, font=\small] {Parameter $\ell$};
+      \draw[-{Stealth}, thick] (0,0) -- (0,5.2) node[above, font=\small] {Cost};
+      \draw[thick, positive] plot[smooth, domain=0.7:6.6] (\x, {0.45*\x + 3.6/\x});
+      \pgfmathsetmacro{\xOpt}{sqrt(3.6/0.45)}
+      \pgfmathsetmacro{\yOpt}{0.45*\xOpt + 3.6/\xOpt}
+      \draw[dashed, emphasis, thick] (\xOpt, 0) -- (\xOpt, \yOpt);
+      \fill[emphasis] (\xOpt, \yOpt) circle (3pt);
+      \node[above right=2pt, font=\scriptsize\bfseries, text=emphasis] at (\xOpt, \yOpt) {Optimal $\ell^*$};
+      \node[below=2pt, font=\scriptsize] at (\xOpt, 0) {$\sqrt{\mu}$};
+    \end{tikzpicture}
+    \end{center}
+
+    \column{0.42\textwidth}
+    \begin{exampleblock}{Theorem (Main Bound)}
+      Setting $\ell^* = \sqrt{\mu}$ minimizes total work to \HL{$O(N\sqrt{\log N})$}.
+    \end{exampleblock}
+
+    \vspace{4pt}
+    \begin{itemize}
+      \item \pos{Exact optimum} computed algebraically
+      \item Works with any polynomial commitment~\cite{ref2}
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% --- References ---
+\begin{frame}{References}
+  \begin{thebibliography}{9}
+    \small
+    \bibitem{ref1} A.\ Author et al., ``Prior Quadratic Construction,'' \textit{CRYPTO}, 2024.
+    \bibitem{ref2} B.\ Researcher et al., ``Near-Linear Proof Systems,'' \textit{EUROCRYPT}, 2025.
+  \end{thebibliography}
+\end{frame}
+
+% --- Thank You ---
+\begin{frame}[standout]
+  Thank You!\\[8pt]
+  {\normalsize Questions \& Discussion}
+\end{frame}
+
+% ============================================================
+% BACKUP SLIDES
+% ============================================================
+\appendix
+\IfFileExists{beamerthememoloch.sty}{\molochset{progressbar=none}}{}
+
+\begin{frame}{Backup Slides}
+  \begin{center}
+    {\large\textcolor{neutral}{Supplementary Proofs \& Parameters}}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: Proof Sketch}
+  \begin{proof}[Proof sketch]
+    Balance the two additive cost terms $c_1 \ell + c_2 \mu / \ell$ via AM--GM:
+    \[
+      c_1 \ell + \frac{c_2 \mu}{\ell} \ge 2\sqrt{c_1 c_2 \mu},
+    \]
+    with equality at $\ell^* = \sqrt{(c_2/c_1)\mu} = \Theta(\sqrt{\mu})$.
+  \end{proof}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,135 @@
+% !TEX program = xelatex
+% ============================================================
+% Template: neobrutal-lab (Vibrant Neo-Brutalist Pop — Math/AI/ML Lectures & Talks)
+% Requires: beamerthemeneobrutallab.sty in the same folder (auto-copied by init_deck.py).
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{neobrutallab}
+
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{appendixnumberbeamer}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+% ---------- Metadata ----------
+\nbtag{CS 229 / DEEP LEARNING LECTURE 07}
+\title[Neo-Brutal ML Lecture]{Why Transformers Learn In-Context:\\Gradient Descent Inside Attention}
+\subtitle{An Energetic Visual Guide to Attention, Kernels \& Implicit Optimization}
+\author{Alex Rivera}
+\institute{Machine Learning Group, Research University}
+\date{Fall 2026}
+
+\begin{document}
+
+% --- Pop Title Slide ---
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% --- Section 1 ---
+\section{Intuition First}
+
+\begin{frame}{Attention as One Step of Gradient Descent}
+  Can a single forward pass \hlmark{simulate learning} without updating model weights?
+
+  \vspace{6pt}
+  \begin{columns}[T]
+    \eqboxrow{nb-cards}
+    \column{0.48\textwidth}
+    \begin{popcard}[popSky]{Linear Self-Attention}
+      Given prompt pairs $\{(x_i, y_i)\}_{i=1}^N$ and query $x_q$:
+      \[
+        \hat{y}_q = \sum_{i=1}^{N} y_i \bigl(x_i^\top W x_q\bigr)
+      \]
+      \sticker[popYellow]{NO WEIGHT UPDATE}
+    \end{popcard}
+
+    \column{0.48\textwidth}
+    \begin{popcard}[popMint]{Implicit GD Equivalence}
+      Matches 1 step of GD on squared loss from $w_0 = 0$:
+      \[
+        w_1 = \eta \sum_{i=1}^{N} y_i x_i \implies w_1^\top x_q = \hat{y}_q
+      \]
+      \sticker[popLavender]{EXACT MATCH}
+    \end{popcard}
+  \end{columns}
+
+  \vspace{6pt}
+  \textbf{Takeaway:} Deep layers stack \hlmark[popMint]{multi-step preconditioned GD} directly inside the forward pass~\cite{ref1}.
+\end{frame}
+
+% --- Section 2 ---
+\section{Worked Example \& Summary}
+
+\begin{frame}{Visual Pipeline \& Empirical Comparison}
+  \begin{center}
+  \begin{tikzpicture}[
+    nbox/.style={draw=nbInk, line width=1pt, rounded corners=2pt, minimum width=2.4cm,
+                 minimum height=0.72cm, font=\small\bfseries, fill=white},
+    arr/.style={-{Stealth[length=5pt]}, line width=1pt, nbInk}
+  ]
+    \node[nbox, fill=popYellow] (p) {Prompt $(x_i, y_i)$};
+    \node[nbox, right=1.1cm of p, fill=popSky] (l1) {Layer 1 (GD Step)};
+    \node[nbox, right=1.1cm of l1, fill=popLavender] (l2) {Layer $L$ (Refine)};
+    \node[nbox, right=1.1cm of l2, fill=popMint] (out) {Prediction $\hat{y}_q$};
+    \draw[arr] (p) -- (l1);
+    \draw[arr] (l1) -- (l2);
+    \draw[arr] (l2) -- (out);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{6pt}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Mechanism} & \textbf{Weight Updates} & \textbf{Convergence Rate} & \textbf{Expressivity} \\
+    \midrule
+    Ridge Regression & Explicit & $O(1/N)$ & Linear \\
+    1-Layer Linear Attn & None & 1 GD Step & Linear \\
+    \textbf{$L$-Layer Softmax Attn} & \pos{None (ICL)} & \HL{Preconditioned GD} & \sticker[popCoral]{Nonlinear} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% --- References ---
+\begin{frame}{References}
+  \begin{thebibliography}{9}
+    \small
+    \bibitem{ref1} J.\ von Oswald et al., ``Transformers Learn In-Context by Gradient Descent,'' \textit{ICML}, 2023.
+    \bibitem{ref2} S.\ Garg et al., ``What Can Transformers Learn In-Context? A Case Study of Simple Function Classes,'' \textit{NeurIPS}, 2022.
+  \end{thebibliography}
+\end{frame}
+
+% --- Thank You ---
+\begin{frame}[plain,noframenumbering]
+  \vfill
+  \begin{tcolorbox}[enhanced, arc=3pt, colback=popYellow, colframe=nbInk,
+    boxrule=1.3pt, shadow={4.5pt}{-4.5pt}{0pt}{fill=nbInk},
+    left=16pt, right=16pt, top=16pt, bottom=16pt, halign=center]
+    {\fontsize{26}{30}\selectfont\bfseries\color{nbInk}Thank You!}\\[8pt]
+    {\normalsize\color{nbInk!85}Questions, Proofs \& Live Experiments}\\[12pt]
+    \sticker[popMint]{\insertauthor}\ \sticker[popSky]{\insertinstitute}
+  \end{tcolorbox}
+  \vfill
+\end{frame}
+
+% ============================================================
+% BACKUP SLIDES
+% ============================================================
+\appendix
+
+\begin{frame}{Backup Slides}
+  \begin{center}
+    \sticker[popLavender]{SUPPLEMENTARY DERIVATIONS}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: Construction of $W_Q, W_K, W_V$}
+  \begin{alertblock}{Explicit Block-Matrix Construction}
+    Setting $W_K^\top W_Q = \begin{psmallmatrix} I_d & 0 \\ 0 & 0 \end{psmallmatrix}$ and $W_V = \begin{psmallmatrix} 0 & 0 \\ 0 & \eta \end{psmallmatrix}$ maps the query token $(x_q, 0)^\top$ to $(x_q, \eta \sum_i y_i x_i^\top x_q)^\top$ in one attention head~\cite{ref1}.
+  \end{alertblock}
+\end{frame}
+
+\end{document}

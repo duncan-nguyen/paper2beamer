@@ -1,0 +1,305 @@
+% !TEX program = xelatex
+% ============================================================
+% Template: modern-minimal (Recommended default for CS / AI / ML conferences)
+% Features: Flat white canvas, Inter/Lato typography with fallback,
+%           left-accent callout blocks, thin progress bar, clean title/section pages.
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% --- Typography (XeLaTeX with graceful system font fallback) ---
+\usepackage{fontspec}
+\IfFontExistsTF{Inter}{
+  \setsansfont{Inter}[
+    UprightFont = * Regular,
+    BoldFont = * SemiBold,
+    ItalicFont = * Italic,
+    BoldItalicFont = * SemiBold Italic,
+    Scale = 0.94
+  ]
+}{
+  \IfFontExistsTF{Lato}{
+    \setsansfont{Lato}[Scale = 0.98]
+  }{}
+}
+\usefonttheme{professionalfonts}
+
+% --- Core packages ---
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{stmaryrd}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{appendixnumberbeamer}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+
+% --- Palette (colorblind-safe + modern neutral surfaces) ---
+\definecolor{ink}{HTML}{1A202C}            % primary body text
+\definecolor{muted}{HTML}{64748B}          % subtle metadata / captions
+\definecolor{hairline}{HTML}{E2E8F0}       % subtle divider rules
+\definecolor{surface}{HTML}{F4F7FA}        % soft neutral block surface
+\definecolor{positive}{HTML}{0173B2}       % blue (primary accent, advantage)
+\definecolor{negative}{HTML}{DE8F05}       % orange (limitation, alert)
+\definecolor{emphasis}{HTML}{029E73}       % green (highlight, key finding)
+\definecolor{neutral}{gray}{0.52}          % muted context
+\definecolor{cbPurple}{HTML}{CC78BC}       % secondary accent
+
+\newcommand{\pos}[1]{\textcolor{positive}{#1}}
+\newcommand{\con}[1]{\textcolor{negative}{#1}}
+\newcommand{\HL}[1]{\textcolor{emphasis}{#1}}
+
+% --- Base Beamer colors & margins ---
+\setbeamersize{text margin left=8mm, text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=positive}
+\setbeamercolor{frametitle}{fg=ink, bg=white}
+\setbeamercolor{framesubtitle}{fg=muted}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=muted}
+\setbeamercolor{author}{fg=ink}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{itemize item}{fg=positive}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{enumerate item}{fg=positive}
+
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize, series=\mdseries}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\small, series=\mdseries}
+\setbeamerfont{footline}{size=\scriptsize}
+
+% --- Minimal itemize markers ---
+\setbeamertemplate{itemize item}{\raisebox{0.18ex}{\tikz\fill[positive] (0,0) circle (1.5pt);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.25ex}{\tikz\draw[muted, thick] (0,0) -- (4pt,0);}}
+
+% --- Modern Title Page ---
+\setbeamertemplate{title page}{%
+  \vspace*{1.2cm}
+  {\color{positive}\rule{1.8cm}{2.5pt}}\par
+  \vspace{0.5cm}
+  {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+  \ifx\insertsubtitle\@empty\else
+    \vspace{0.25cm}
+    {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+  \fi
+  \vspace{0.7cm}
+  {\color{hairline}\rule{\textwidth}{0.6pt}}\par
+  \vspace{0.45cm}
+  {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}
+  \vspace{0.15cm}
+  {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\small\insertinstitute\par}
+  \ifx\insertdate\@empty\else
+    \vspace{0.15cm}
+    {\usebeamerfont{date}\usebeamercolor[fg]{date}\small\insertdate\par}
+  \fi
+}
+
+% --- Clean Frametitle with Hairline Divider ---
+\setbeamertemplate{frametitle}{%
+  \vspace{0.35cm}
+  \begin{beamercolorbox}[wd=\textwidth, sep=0pt]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle\par
+    \ifx\insertframesubtitle\@empty\else
+      \vspace{1pt}{\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}
+    \fi
+  \end{beamercolorbox}
+  \vspace{3pt}
+  {\color{hairline}\hrule height 0.6pt}
+  \vspace{2pt}
+}
+
+% --- Subtle Progress Bar + Frame Counter Footer ---
+\newlength{\pbwidth}
+\setbeamertemplate{footline}{%
+  \ifnum\insertframenumber>1
+    \ifnum\inserttotalframenumber>0
+      \pgfmathsetlength{\pbwidth}{\paperwidth * min(1, \insertframenumber / \inserttotalframenumber)}
+    \else
+      \setlength{\pbwidth}{0pt}
+    \fi
+    \begin{beamercolorbox}[wd=\paperwidth, ht=2.6ex, dp=1.4ex, leftskip=8mm, rightskip=8mm]{footline}
+      \textcolor{muted}{\insertshorttitle}%
+      \hfill%
+      \textcolor{muted}{\insertframenumber\,/\,\inserttotalframenumber}
+    \end{beamercolorbox}%
+    \vspace{-1pt}%
+    \noindent\begin{tikzpicture}[baseline=0pt]
+      \fill[hairline] (0,0) rectangle (\paperwidth, 1.8pt);
+      \fill[positive] (0,0) rectangle (\pbwidth, 1.8pt);
+    \end{tikzpicture}%
+  \fi
+}
+
+% --- Clean Section Divider Slide ---
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \vspace*{2.2cm}
+    {\color{positive}\small\bfseries SECTION \thesection}\par
+    \vspace{4pt}
+    {\color{ink}\Large\bfseries \insertsectionhead}\par
+    \vspace{8pt}
+    {\color{positive}\rule{2.2cm}{2pt}}
+  \end{frame}
+}
+
+% --- Flat High-Contrast Card Blocks (uniform thin border, no thick left stripe) ---
+\tcbset{
+  mmblock/.style={
+    enhanced, boxrule=0.8pt, arc=3.5pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    toptitle=4pt, bottomtitle=3.5pt,
+    fonttitle=\bfseries\small,
+    titlerule=0.5pt,
+    before skip=6pt, after skip=6pt
+  }
+}
+% Use \eqboxrow{<unique-id>} inside \begin{columns}[T] so side-by-side boxes share exact equal height
+\newcommand{\eqboxrow}[1]{\tcbset{equal height group=#1}}
+
+\setbeamertemplate{block begin}{%
+  \begin{tcolorbox}[mmblock, colback=positive!8, colframe=positive!55,
+                    colbacktitle=positive!18, coltitle=positive!85!black,
+                    titlerule style={positive!35}, title={\insertblocktitle}]
+}
+\setbeamertemplate{block end}{\end{tcolorbox}}
+
+\setbeamertemplate{block alerted begin}{%
+  \begin{tcolorbox}[mmblock, colback=negative!11, colframe=negative!70,
+                    colbacktitle=negative!24, coltitle=negative!75!black,
+                    titlerule style={negative!45}, title={\insertblocktitle}]
+}
+\setbeamertemplate{block alerted end}{\end{tcolorbox}}
+
+\setbeamertemplate{block example begin}{%
+  \begin{tcolorbox}[mmblock, colback=emphasis!10, colframe=emphasis!60,
+                    colbacktitle=emphasis!22, coltitle=emphasis!80!black,
+                    titlerule style={emphasis!40}, title={\insertblocktitle}]
+}
+\setbeamertemplate{block example end}{\end{tcolorbox}}
+
+% ============================================================
+% METADATA — Replace with your talk details
+% ============================================================
+\title[Modern Minimal Deck]{Modern Minimal Academic Presentation}
+\subtitle{Flat, High-Contrast Design for Conferences \& Research Talks}
+\author{Alex Rivera}
+\institute{Department of Computer Science, Research University}
+\date{Conference 2026}
+
+\begin{document}
+
+% --- Title Slide ---
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% --- Section 1 ---
+\section{Motivation \& Problem}
+
+\begin{frame}{Why Flat Minimalist Slides Work Better}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+    \textbf{Design principles:}
+    \begin{itemize}
+      \item Generous whitespace directs attention to \pos{key claims}
+      \item Hairline dividers replace heavy shaded borders
+      \item Uniform thin-bordered cards separate callouts cleanly
+      \item Colorblind-safe palette: \pos{positive}, \con{limitation}, \HL{highlight}
+    \end{itemize}
+
+    \column{0.46\textwidth}
+    \begin{alertblock}{Common Failure Mode}
+      Dense drop-shadow boxes and tiny text distract the audience and hide visual overflow.
+    \end{alertblock}
+
+    \begin{exampleblock}{Core Takeaway}
+      Consistent card contrast and equal-height side-by-side boxes keep slides balanced.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+% --- Section 2 ---
+\section{Method \& Results}
+
+\begin{frame}{Architecture Overview \& Quantitative Comparison}
+  \begin{center}
+  \begin{tikzpicture}[
+    nodebox/.style={draw=positive!70, rounded corners=3pt, minimum width=2.4cm,
+                    minimum height=0.75cm, font=\small, fill=surface, thick},
+    arr/.style={-{Stealth[length=5pt]}, thick, positive}
+  ]
+    \node[nodebox] (in) {Input Data};
+    \node[nodebox, right=1.3cm of in] (enc) {Encoder $f_\theta$};
+    \node[nodebox, right=1.3cm of enc, fill=emphasis!12, draw=emphasis] (core) {\textbf{Core Module}};
+    \node[nodebox, right=1.3cm of core] (out) {Verified Output};
+    \draw[arr] (in) -- (enc);
+    \draw[arr] (enc) -- node[above=3pt, font=\scriptsize, text=muted] {$z \in \mathbb{R}^d$} (core);
+    \draw[arr] (core) -- (out);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{6pt}
+  \begin{center}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Method} & \textbf{Latency (ms)} & \textbf{Memory (GB)} & \textbf{Accuracy (\%)} \\
+    \midrule
+    Baseline A~\cite{ref1} & 142.3 & 12.4 & 84.1 \\
+    Baseline B~\cite{ref2} & 98.7 & 9.8 & 87.6 \\
+    \textbf{Ours} & \pos{\textbf{31.4}} & \pos{\textbf{4.2}} & \HL{\textbf{92.8}} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% --- References ---
+\begin{frame}{References}
+  \begin{thebibliography}{9}
+    \small
+    \bibitem{ref1} A.\ Author et al., ``Foundational Baseline System,'' \textit{NeurIPS}, 2024.
+    \bibitem{ref2} B.\ Researcher et al., ``Efficient Scaling for Modern Models,'' \textit{ICML}, 2025.
+  \end{thebibliography}
+\end{frame}
+
+% --- Thank You ---
+\begin{frame}[plain]
+  \vspace*{2.2cm}
+  {\color{positive}\rule{1.8cm}{2.5pt}}\par
+  \vspace{0.4cm}
+  {\Large\bfseries Thank You}\par
+  \vspace{0.2cm}
+  {\normalsize\textcolor{muted}{Questions \& Discussion}}\par
+  \vspace{0.8cm}
+  {\small\textcolor{muted}{\insertauthor\ $\mid$ \insertinstitute}}
+\end{frame}
+
+% ============================================================
+% BACKUP SLIDES (not counted in main frame total)
+% ============================================================
+\appendix
+
+\begin{frame}{Backup Slides}
+  \begin{center}
+    {\large\textcolor{muted}{Supplementary Details for Q\&A}}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: Hyperparameters \& Setup}
+  \vspace{4pt}
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Setting} & \textbf{Value} \\
+    \midrule
+    Hardware & 2$\times$ NVIDIA H200 (141\,GB) \\
+    Precision & BF16 mixed precision \\
+    Optimizer & AdamW ($\text{lr}=3\times 10^{-4}$, cosine decay) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\end{document}
