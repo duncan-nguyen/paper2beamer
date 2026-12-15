@@ -1,6 +1,16 @@
 {
-  "default": "modern-minimal",
+  "default": "neo-swiss",
   "templates": [
+    {
+      "id": "neo-swiss",
+      "entry": "neo-swiss/template.tex",
+      "assets": ["neo-swiss/beamerthemeneoswiss.sty"],
+      "preview_pdf": "neo-swiss/preview.pdf",
+      "style": "Strict International Typographic Style grid: 0px radius, 1px black hairlines, Vermilion Red accent exclusively for active paths & Ours",
+      "best_for": ["ICLR/ICML/ACL Orals", "long-context/LLM papers", "editorial academic talks"],
+      "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}", "\\swissvenue{}", "\\swissmetric{}{}", "\\swisseq{}{}", "\\swisstakeaway{}{}{}"],
+      "compiler": "xelatex"
+    },
     {
       "id": "modern-minimal",
       "entry": "modern-minimal/template.tex",
@@ -52,16 +62,6 @@
       "compiler": "xelatex"
     },
     {
-      "id": "neo-swiss",
-      "entry": "neo-swiss/template.tex",
-      "assets": ["neo-swiss/beamerthemeneoswiss.sty"],
-      "preview_pdf": "neo-swiss/preview.pdf",
-      "style": "Strict International Typographic Style grid: 0px radius, 1px black hairlines, Vermilion Red accent exclusively for active paths & Ours",
-      "best_for": ["ICLR/ICML/ACL Orals", "long-context/LLM papers", "editorial academic talks"],
-      "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}", "\\swissvenue{}", "\\swissmetric{}{}", "\\swisseq{}{}", "\\swisstakeaway{}{}{}"],
-      "compiler": "xelatex"
-    },
-    {
       "id": "risograph-zine",
       "entry": "risograph-zine/template.tex",
       "assets": ["risograph-zine/beamerthemerisograph.sty"],
@@ -89,16 +89,6 @@
       "style": "Engineering specification sheet: 4-corner registration crosshairs (+), Blueprint Light canvas, crisp 0.7pt borders, Signal Blue & Amber callouts",
       "best_for": ["ICML/MLSys/OSDI/ICSE Orals", "systems for ML", "quantization & hardware co-design"],
       "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}", "specbox", "\\techtag[color]{}", "\\techdoc{}", "\\techhw{}"],
-      "compiler": "xelatex"
-    },
-    {
-      "id": "classic-madrid",
-      "entry": "classic-madrid/template.tex",
-      "assets": [],
-      "preview_pdf": "classic-madrid/preview.pdf",
-      "style": "Traditional Beamer Madrid blue header & structured blocks with minimal dependencies",
-      "best_for": ["traditional university talks", "minimal TeX installations"],
-      "helpers": ["\\pos{}", "\\con{}", "\\HL{}"],
       "compiler": "xelatex"
     }
   ]

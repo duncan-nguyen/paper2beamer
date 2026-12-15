@@ -5,7 +5,7 @@ Checks .tex source hard rules, optional .pdf metadata (via pdfinfo),
 and .log compilation diagnostics (or compiles in a temp directory with --compile).
 
 Usage:
-    python3 beamer/scripts/validate.py path/to/slides.tex [duration_minutes] [--compile]
+    python3 paper2beamer/scripts/validate.py path/to/slides.tex [duration_minutes] [--compile]
 """
 
 from __future__ import annotations

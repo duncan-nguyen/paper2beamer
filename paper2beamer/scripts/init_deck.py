@@ -6,8 +6,8 @@ required companion theme assets (e.g., `beamerthemeterminal.sty`) into the
 target directory — without copying `preview.pdf` or `previews/`.
 
 Usage:
-    python3 beamer/scripts/init_deck.py --list
-    python3 beamer/scripts/init_deck.py <template-id> <output.tex> [--force]
+    python3 paper2beamer/scripts/init_deck.py --list
+    python3 paper2beamer/scripts/init_deck.py <template-id> <output.tex> [--force]
 """
 
 from __future__ import annotations

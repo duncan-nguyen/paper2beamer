@@ -1,4 +1,4 @@
-# Beamer Slide Workflow
+# paper2beamer — Beamer Slide Workflow
 
 Universal skill for academic Beamer presentations. Full lifecycle:
 **create → compile → review → polish → verify.**
@@ -16,23 +16,22 @@ Scaffold any bundled preset in one command (automatically copies `template.tex` 
 python3 scripts/init_deck.py <template-id> path/to/slides.tex
 ```
 
-- `modern-minimal` *(default)* — `templates/modern-minimal/template.tex` (flat white canvas, `Inter`/`Lato` fallback, thin-bordered high-contrast cards, bottom progress bar).
+- `neo-swiss` *(default)* — `templates/neo-swiss/template.tex` + `beamerthemeneoswiss.sty` (Swiss editorial hairline grid, Vermilion accent, ICLR/ICML Orals).
+- `modern-minimal` — `templates/modern-minimal/template.tex` (flat white canvas, `Inter`/`Lato` fallback, thin-bordered high-contrast cards, bottom progress bar).
 - `moloch-academic` — `templates/moloch-academic/template.tex` (Moloch/Metropolis dark-slate header, balanced pastel cards, `[standout]` pivot slides).
 - `clean-serif` — `templates/clean-serif/template.tex` (serif typography matched to math, understated indigo rules, numbered AMS theorems).
 - `terminal` — `templates/terminal/template.tex` + `beamerthemeterminal.sty` (retro monospaced B&W terminal style, `tbox`/`pbox`/`ibox`, `\terminalscreen`).
 - `neobrutal-lab` — `templates/neobrutal-lab/template.tex` + `beamerthemeneobrutallab.sty` (vibrant Neo-Brutalist pop style, `popcard`, `\sticker`, `\hlmark`).
-- `neo-swiss` — `templates/neo-swiss/template.tex` + `beamerthemeneoswiss.sty` (Swiss editorial hairline grid, Vermilion accent, ICLR/ICML Orals).
 - `risograph-zine` — `templates/risograph-zine/template.tex` + `beamerthemerisograph.sty` (Riso Cream, hard offset shadows, Cobalt+Orange overprint, NeurIPS Spotlights).
 - `bauhaus-colorblock` — `templates/bauhaus-colorblock/template.tex` + `beamerthemebauhaus.sty` (full-bleed primary color-blocking, CVPR Highlights).
 - `industrial-technical` — `templates/industrial-technical/template.tex` + `beamerthemeindustrial.sty` (4-corner `+` crosshairs, spec-sheet cards, ICML/MLSys/ICSE).
-- `classic-madrid` — `templates/classic-madrid/template.tex` (traditional Beamer `Madrid` preset).
 
-Minimal fallback preamble if creating inline:
+Always scaffold from `neo-swiss` (or another modern preset above) — never use classic Beamer themes (`Madrid`, `Warsaw`, `Berlin`, etc.). Minimal frameless inline fallback:
 
 ```latex
 \documentclass[aspectratio=169,10pt]{beamer}
 
-\usetheme{Madrid}
+\usetheme{default}
 \usecolortheme{default}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
@@ -57,7 +56,7 @@ Minimal fallback preamble if creating inline:
 
 **Rules:**
 - **Always `10pt`** and **`aspectratio=169`** (produces `453.54 x 255.12 pts`).
-- **Default presenter:** ask the user during Phase 1; if unspecified, use `\author{Presenter: [name]}` / `\institute{Shanghai Jiao Tong University}` temporarily and remind the user to replace placeholders before delivery.
+- **Default presenter:** ask the user during Phase 1; if unspecified, use `\author{Presenter: [name]}` / `\institute{[Institution]}` temporarily and remind the user to replace placeholders before delivery.
 - **Never redefine `\neg`** (`\renewcommand{\neg}` breaks standard math negation `$\neg$`). Always use `\con{}`.
 - **Fonts & multilingual (XeLaTeX):** add `\usepackage{fontspec}` for custom system fonts (or `\usepackage{xeCJK}` / `\usepackage{ctex}` for Chinese/CJK slides).
 - **Optional packages** (add only when needed):
@@ -135,7 +134,8 @@ Read-only pedagogical review validating 13 patterns + deck-level checks. See `re
 
 ### 2.6 `tikz [file]`
 
-TikZ diagram review and SVG extraction. See `references/tikz-standards.md`.
+TikZ / `pgfplots` diagram authoring, iterative review, and SVG extraction (`figures4papers` house style). See `references/tikz-standards.md`.
+- Minimalist L-spines (`axis x line*=bottom, axis y line*=left`), frameless legends, sharp black-edged bars (`draw=black`), dynamic y-limits.
 - Compute ALL curve points/intersections via `\pgfmathsetmacro` — no hardcoded y-values.
 - Bounding box height: `(max y - min y) * yscale * 10 mm` against ~70mm usable height on mixed slides.
 

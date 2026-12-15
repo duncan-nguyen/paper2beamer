@@ -1,6 +1,6 @@
 # Beamer Templates
 
-Self-contained, XeLaTeX-native Beamer presets bundled with the Beamer Skill. Every template lives in its own folder (`<name>/`) with a uniform layout so agents and users can scaffold decks cleanly:
+Self-contained, XeLaTeX-native Beamer presets bundled with `paper2beamer`. Every template lives in its own folder (`<name>/`) with a uniform layout so agents and users can scaffold decks cleanly:
 
 ```text
 templates/
@@ -17,31 +17,30 @@ templates/
 
 ```bash
 # List available templates
-python3 beamer/scripts/init_deck.py --list
+python3 paper2beamer/scripts/init_deck.py --list
 
 # Initialize a new deck (copies template.tex + any required .sty assets automatically)
-python3 beamer/scripts/init_deck.py modern-minimal path/to/my_talk.tex
-python3 beamer/scripts/init_deck.py terminal path/to/systems_talk.tex
+python3 paper2beamer/scripts/init_deck.py neo-swiss path/to/my_talk.tex
+python3 paper2beamer/scripts/init_deck.py terminal path/to/systems_talk.tex
 ```
 
 ## Preset Comparison
 
 | Template ID | Folder | Visual Style | Best For | Dependencies |
 |-------------|--------|--------------|----------|--------------|
-| **`modern-minimal`** *(Default)* | [`modern-minimal/`](./modern-minimal/) | Flat white canvas, `Inter`/`Lato` sans, hairline dividers, uniform thin-bordered high-contrast cards, thin bottom progress bar | CS / AI / ML conferences (NeurIPS, ICML, CVPR, S&P) | `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
+| **`neo-swiss`** *(Default)* | [`neo-swiss/`](./neo-swiss/) | Strict International Typographic Style grid (0px radius, 1px hairlines, Vermilion Red accent for active paths & Ours) | ICLR / ICML / ACL Orals | Bundled `beamerthemeneoswiss.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
+| **`modern-minimal`** | [`modern-minimal/`](./modern-minimal/) | Flat white canvas, `Inter`/`Lato` sans, hairline dividers, uniform thin-bordered high-contrast cards, thin bottom progress bar | CS / AI / ML conferences (NeurIPS, ICML, CVPR, S&P) | `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`moloch-academic`** | [`moloch-academic/`](./moloch-academic/) | Modern Metropolis/Moloch dark-slate header, balanced tinted-header cards (`\eqboxrow` equal-height support), `[standout]` pivot slides | Seminars, journal clubs, thesis defenses | `moloch` (auto-falls back to `metropolis`), `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`clean-serif`** | [`clean-serif/`](./clean-serif/) | Academic serif typography matched to math, understated indigo rules, numbered AMS theorems | Pure math, cryptography, theory lectures | `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`terminal`** | [`terminal/`](./terminal/) | Retro monospaced black-and-white window chrome (`IBM Plex Mono`/LM Mono), hard-shadow `tbox`/`pbox`/`ibox`, inverse `\terminalscreen` | Systems, security, compilers, developer/CLI talks | Bundled `beamerthemeterminal.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`neobrutal-lab`** | [`neobrutal-lab/`](./neobrutal-lab/) | Vibrant Neo-Brutalist pop cards with crisp black borders, hard offset shadows, `popcard`, `\sticker`, `\hlmark` | Math/AI/ML lectures, ICLR/ICML/ACL/ICSE spotlights | Bundled `beamerthemeneobrutallab.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
-| **`neo-swiss`** | [`neo-swiss/`](./neo-swiss/) | Strict International Typographic Style grid (0px radius, 1px hairlines, Vermilion Red accent for active paths & Ours) | ICLR / ICML / ACL Orals | Bundled `beamerthemeneoswiss.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`risograph-zine`** | [`risograph-zine/`](./risograph-zine/) | Independent print-studio Risograph look (Riso Cream, 1.3pt ink borders, 3pt hard shadows, Cobalt + Orange overprint) | NeurIPS / ICML Spotlights, robotics & generative models | Bundled `beamerthemerisograph.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`bauhaus-colorblock`** | [`bauhaus-colorblock/`](./bauhaus-colorblock/) | Architectural full-bleed color-blocking (Ultramarine Blue, Signal Yellow, Bauhaus Vermilion on Warm Bone) | CVPR / ICCV / ECCV Highlights, 3D vision & multimodal | Bundled `beamerthemebauhaus.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`industrial-technical`** | [`industrial-technical/`](./industrial-technical/) | Engineering spec-sheet with 4-corner `+` crosshairs, Blueprint Light canvas, Signal Blue & Amber callouts | ICML / MLSys / OSDI / ICSE Orals, systems & quantization | Bundled `beamerthemeindustrial.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
-| **`classic-madrid`** | [`classic-madrid/`](./classic-madrid/) | Traditional Beamer Madrid blue header & structured blocks | Traditional university talks, minimal TeX installs | Core Beamer + `appendixnumberbeamer` |
 
 ## Visual Previews
 
-### 1. `modern-minimal` *(Default)*
+### 1. `modern-minimal`
 - Starter: [`modern-minimal/template.tex`](./modern-minimal/template.tex) · PDF: [`modern-minimal/preview.pdf`](./modern-minimal/preview.pdf)
 
 | Title Slide | Two-Column + Cards | Architecture + Table |
@@ -76,7 +75,7 @@ python3 beamer/scripts/init_deck.py terminal path/to/systems_talk.tex
 |---|---|---|---|
 | ![neobrutal-lab title](./neobrutal-lab/previews/slide1.png) | ![neobrutal-lab cards](./neobrutal-lab/previews/slide2.png) | ![neobrutal-lab table](./neobrutal-lab/previews/slide3.png) | ![neobrutal-lab thankyou](./neobrutal-lab/previews/slide4.png) |
 
-### 6. `neo-swiss`
+### 6. `neo-swiss` *(Default)*
 - Starter: [`neo-swiss/template.tex`](./neo-swiss/template.tex) · Theme: [`neo-swiss/beamerthemeneoswiss.sty`](./neo-swiss/beamerthemeneoswiss.sty) · PDF: [`neo-swiss/preview.pdf`](./neo-swiss/preview.pdf)
 
 | Title Grid | Method & Pipeline | Benchmarks & Scaling | Ablation & Takeaways |
@@ -104,13 +103,6 @@ python3 beamer/scripts/init_deck.py terminal path/to/systems_talk.tex
 |---|---|---|---|
 | ![industrial title](./industrial-technical/previews/slide1.png) | ![industrial spec](./industrial-technical/previews/slide2.png) | ![industrial exp](./industrial-technical/previews/slide3.png) | ![industrial kurtosis](./industrial-technical/previews/slide4.png) |
 
-### 10. `classic-madrid`
-- Starter: [`classic-madrid/template.tex`](./classic-madrid/template.tex) · PDF: [`classic-madrid/preview.pdf`](./classic-madrid/preview.pdf)
-
-| Title Slide | Two-Column Layout | Table Slide |
-|---|---|---|
-| ![classic-madrid title](./classic-madrid/previews/slide1.png) | ![classic-madrid content](./classic-madrid/previews/slide2.png) | ![classic-madrid table](./classic-madrid/previews/slide3.png) |
-
 ## Quick Customization
 
 - **Equal-height side-by-side boxes**: put `\eqboxrow{<unique-id>}` inside `\begin{columns}[T]` (with two `0.48\textwidth` columns) so adjacent boxes automatically render with identical width and height after 2 XeLaTeX passes.
@@ -119,5 +111,5 @@ python3 beamer/scripts/init_deck.py terminal path/to/systems_talk.tex
 - **Add an institution logo**: insert `\includegraphics[height=0.8cm]{logo.pdf}` inside `\setbeamertemplate{title page}` (avoid cluttering every content slide with a logo).
 - **Validate any template directly**:
   ```bash
-  python3 beamer/scripts/validate.py beamer/templates/modern-minimal/template.tex --compile
+  python3 paper2beamer/scripts/validate.py paper2beamer/templates/modern-minimal/template.tex --compile
   ```

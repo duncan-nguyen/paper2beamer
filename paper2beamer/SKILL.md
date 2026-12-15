@@ -1,19 +1,19 @@
 ---
-name: beamer
+name: paper2beamer
 description: |
-  Beamer LaTeX slide workflow: create, compile, review, and polish academic presentations.
+  paper2beamer — Academic Beamer LaTeX slide workflow: create, compile, review, and polish presentations.
   Use this skill whenever the user works on Beamer .tex slide decks, or asks to create slides,
   make a presentation, prepare a lecture, build a talk, or generate Beamer slides from a paper PDF or Markdown.
   Covers: creation, editing, compilation, proofreading, visual audit, pedagogical review,
-  TikZ diagrams, figure extraction, and comprehensive quality checks.
-  Trigger on: beamer, slides, lecture, presentation, seminar talk, conference talk, defense slides,
+  figures4papers-style TikZ/pgfplots diagrams, figure extraction, and comprehensive quality checks.
+  Trigger on: paper2beamer, beamer, slides, lecture, presentation, seminar talk, conference talk, defense slides,
   tikz, compile latex, proofread slides, slide review, 讨论班, 论文讲解.
   Do NOT trigger on: powerpoint, pptx, PPT, 做PPT — use the powerpoint-slides skill instead.
 argument-hint: "[action] [file] — actions: create, compile, review, audit, pedagogy, tikz, excellence, devils-advocate, visual-check, validate, extract-figures"
 allowed-tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob", "Agent", "AskUserQuestion", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet"]
 ---
 
-# Beamer Slide Workflow
+# paper2beamer — Beamer Slide Workflow
 
 Universal skill for academic Beamer presentations. Full lifecycle:
 **create → compile → review → polish → verify.**
@@ -23,7 +23,7 @@ Universal skill for academic Beamer presentations. Full lifecycle:
 > - `tikz` → [references/tikz-standards.md](./references/tikz-standards.md)
 > - `review`, `audit`, `pedagogy`, `excellence`, `devils-advocate`, `visual-check`, `validate`, `extract-figures` → [references/review-actions.md](./references/review-actions.md)
 > - Automated scripts → [scripts/init_deck.py](./scripts/init_deck.py) (scaffold from template) & [scripts/validate.py](./scripts/validate.py) (validate `.tex`/`.log`/PDF)
-> - Visual templates → [templates/index.json](./templates/index.json) & [templates/README.md](./templates/README.md) (`modern-minimal`, `moloch-academic`, `clean-serif`, `terminal`, `neobrutal-lab`, `neo-swiss`, `risograph-zine`, `bauhaus-colorblock`, `industrial-technical`, `classic-madrid`)
+> - Visual templates → [templates/index.json](./templates/index.json) & [templates/README.md](./templates/README.md) (`neo-swiss` default, `modern-minimal`, `moloch-academic`, `clean-serif`, `terminal`, `neobrutal-lab`, `risograph-zine`, `bauhaus-colorblock`, `industrial-technical`)
 
 ---
 
@@ -37,23 +37,22 @@ python3 scripts/init_deck.py <template-id> path/to/slides.tex
 
 | Template ID | Folder | Style & Best Use |
 |-------------|--------|------------------|
-| **`modern-minimal`** *(Default)* | [templates/modern-minimal/](./templates/modern-minimal/template.tex) | Flat white canvas, `Inter`/`Lato` typography, uniform thin-bordered high-contrast cards, bottom progress bar (CS / AI / ML conferences) |
+| **`neo-swiss`** *(Default)* | [templates/neo-swiss/](./templates/neo-swiss/template.tex) | Strict Swiss editorial hairline grid (`beamerthemeneoswiss.sty`), Vermilion Red accent for active paths & Ours (ICLR / ICML / ACL Orals) |
+| **`modern-minimal`** | [templates/modern-minimal/](./templates/modern-minimal/template.tex) | Flat white canvas, `Inter`/`Lato` typography, uniform thin-bordered high-contrast cards, bottom progress bar (CS / AI / ML conferences) |
 | **`moloch-academic`** | [templates/moloch-academic/](./templates/moloch-academic/template.tex) | Modern Moloch/Metropolis dark-slate header, balanced pastel cards, frametitle progress bar, `[standout]` pivot slides (seminars & defenses) |
 | **`clean-serif`** | [templates/clean-serif/](./templates/clean-serif/template.tex) | Academic serif matched to math, understated indigo rules, numbered AMS theorems (pure math & theory lectures) |
 | **`terminal`** | [templates/terminal/](./templates/terminal/template.tex) | Retro monospaced B&W window style (`beamerthemeterminal.sty` auto-copied by `init_deck.py`), `tbox`/`pbox`/`ibox`, `\terminalscreen` (systems / security / CLI talks) |
 | **`neobrutal-lab`** | [templates/neobrutal-lab/](./templates/neobrutal-lab/template.tex) | Vibrant Neo-Brutalist pop style (`beamerthemeneobrutallab.sty`), `popcard`, `\sticker`, `\hlmark` (energetic Math/AI/ML lectures & conference talks) |
-| **`neo-swiss`** | [templates/neo-swiss/](./templates/neo-swiss/template.tex) | Strict Swiss editorial hairline grid (`beamerthemeneoswiss.sty`), Vermilion Red accent for active paths & Ours (ICLR / ICML / ACL Orals) |
 | **`risograph-zine`** | [templates/risograph-zine/](./templates/risograph-zine/template.tex) | Risograph print-studio style (`beamerthemerisograph.sty`), Riso Cream, hard offset shadows, Cobalt + Orange overprint (NeurIPS / ICML Spotlights) |
 | **`bauhaus-colorblock`** | [templates/bauhaus-colorblock/](./templates/bauhaus-colorblock/template.tex) | Architectural full-bleed color-blocking (`beamerthemebauhaus.sty`), Ultramarine / Yellow / Vermilion functional coding (CVPR / ICCV Highlights) |
 | **`industrial-technical`** | [templates/industrial-technical/](./templates/industrial-technical/template.tex) | Engineering spec-sheet (`beamerthemeindustrial.sty`), 4-corner `+` crosshairs, `specbox`, Signal Blue & Amber (ICML / MLSys / ICSE Orals) |
-| **`classic-madrid`** | [templates/classic-madrid/](./templates/classic-madrid/template.tex) | Traditional Beamer `Madrid` theme (minimal dependencies / classic university talks) |
 
-Minimal fallback preamble if creating inline without running `init_deck.py`:
+Always scaffold from `templates/neo-swiss/` (or another modern preset above) via `init_deck.py` — **never use classic Beamer themes** (`Madrid`, `Warsaw`, `Berlin`, `Boadilla`, etc.). Minimal frameless inline fallback only if scaffolding is impossible:
 
 ```latex
 \documentclass[aspectratio=169,10pt]{beamer}
 
-\usetheme{Madrid}
+\usetheme{default}
 \usecolortheme{default}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
@@ -78,7 +77,7 @@ Minimal fallback preamble if creating inline without running `init_deck.py`:
 
 **Rules:**
 - **Always `10pt`** and **`aspectratio=169`** (produces `453.54 x 255.12 pts`).
-- **Default presenter:** ask the user for name/affiliation during Phase 1; if unspecified, use `\author{Presenter: [name]}` / `\institute{Shanghai Jiao Tong University}` as temporary draft values and remind the user to replace placeholders before delivery.
+- **Default presenter:** ask the user for name/affiliation during Phase 1; if unspecified, use `\author{Presenter: [name]}` / `\institute{[Institution]}` as temporary draft values and remind the user to replace placeholders before delivery.
 - **Never redefine `\neg`** (`\renewcommand{\neg}` breaks standard math negation `$\neg$`). Always use `\con{}` for negative semantic color.
 - **Fonts & multilingual (XeLaTeX):** add `\usepackage{fontspec}` for custom system fonts (or `\usepackage{xeCJK}` + `\setCJKmainfont{...}` / `\usepackage{ctex}` for Chinese/CJK slides; Latin Modern handles English/Vietnamese well with Unicode input or `fontspec`).
 - **Optional packages** (add only when needed):
