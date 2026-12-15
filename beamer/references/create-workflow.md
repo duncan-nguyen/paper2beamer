@@ -34,6 +34,7 @@ Conduct a **content-driven interview** (via `AskUserQuestion` / interactive prom
    - `moloch-academic` — modern Moloch/Metropolis seminar & defense style with `[standout]` slides
    - `clean-serif` — understated serif style for math/theory lectures
    - `terminal` — retro monospaced black-and-white style (`beamerthemeterminal.sty` auto-copied) for systems, security, or developer talks
+   - `neobrutal-lab` — vibrant Neo-Brutalist pop style (`beamerthemeneobrutallab.sty` auto-copied) for energetic Math/AI/ML lectures & conference talks
    - `classic-madrid` — traditional Beamer Madrid style
 
 **Optional question** (ask when the talk is a journal club, defense, or user seems to want rehearsal support):

@@ -32,6 +32,7 @@ python3 beamer/scripts/init_deck.py terminal path/to/systems_talk.tex
 | **`moloch-academic`** | [`moloch-academic/`](./moloch-academic/) | Modern Metropolis/Moloch dark-slate header, balanced tinted-header cards (`\eqboxrow` equal-height support), `[standout]` pivot slides | Seminars, journal clubs, thesis defenses | `moloch` (auto-falls back to `metropolis`), `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`clean-serif`** | [`clean-serif/`](./clean-serif/) | Academic serif typography matched to math, understated indigo rules, numbered AMS theorems | Pure math, cryptography, theory lectures | `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`terminal`** | [`terminal/`](./terminal/) | Retro monospaced black-and-white window chrome (`IBM Plex Mono`/LM Mono), hard-shadow `tbox`/`pbox`/`ibox`, inverse `\terminalscreen` | Systems, security, compilers, developer/CLI talks | Bundled `beamerthemeterminal.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
+| **`neobrutal-lab`** | [`neobrutal-lab/`](./neobrutal-lab/) | Vibrant Neo-Brutalist pop cards with crisp black borders, hard offset shadows, `popcard`, `\sticker`, `\hlmark` | Math/AI/ML lectures, ICLR/ICML/ACL/ICSE spotlights | Bundled `beamerthemeneobrutallab.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`classic-madrid`** | [`classic-madrid/`](./classic-madrid/) | Traditional Beamer Madrid blue header & structured blocks | Traditional university talks, minimal TeX installs | Core Beamer + `appendixnumberbeamer` |
 
 ## Visual Previews
@@ -64,7 +65,14 @@ python3 beamer/scripts/init_deck.py terminal path/to/systems_talk.tex
 |---|---|---|---|
 | ![terminal title](./terminal/previews/slide1.png) | ![terminal boxes](./terminal/previews/slide2.png) | ![terminal plot](./terminal/previews/slide3.png) | ![terminal screen](./terminal/previews/slide4.png) |
 
-### 5. `classic-madrid`
+### 5. `neobrutal-lab`
+- Starter: [`neobrutal-lab/template.tex`](./neobrutal-lab/template.tex) · Theme: [`neobrutal-lab/beamerthemeneobrutallab.sty`](./neobrutal-lab/beamerthemeneobrutallab.sty) · PDF: [`neobrutal-lab/preview.pdf`](./neobrutal-lab/preview.pdf)
+
+| Title Slide | Equal-Height `popcard`s | Pipeline + Table | Thank You (Uniform Stickers) |
+|---|---|---|---|
+| ![neobrutal-lab title](./neobrutal-lab/previews/slide1.png) | ![neobrutal-lab cards](./neobrutal-lab/previews/slide2.png) | ![neobrutal-lab table](./neobrutal-lab/previews/slide3.png) | ![neobrutal-lab thankyou](./neobrutal-lab/previews/slide4.png) |
+
+### 6. `classic-madrid`
 - Starter: [`classic-madrid/template.tex`](./classic-madrid/template.tex) · PDF: [`classic-madrid/preview.pdf`](./classic-madrid/preview.pdf)
 
 | Title Slide | Two-Column Layout | Table Slide |

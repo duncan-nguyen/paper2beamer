@@ -191,18 +191,20 @@
   nbcard, colback=#1!38!white, colbacktitle=#1, title={#2}
 }
 
-% \sticker[fillColor]{text}: punchy bordered sticker pill
+% \sticker[fillColor]{text}: punchy bordered sticker pill (uniform height on same row)
 \newcommand{\sticker}[2][popYellow]{%
   \begin{tikzpicture}[baseline=(S.base)]
     \node[draw=nbInk, line width=0.8pt, fill=#1, rounded corners=2.5pt,
-          inner xsep=6pt, inner ysep=2pt, font=\scriptsize\bfseries, text=nbInk] (S) {#2};
+          inner xsep=6pt, inner ysep=2.5pt, text height=1.5ex, text depth=0.35ex,
+          font=\scriptsize\bfseries, text=nbInk] (S) {#2};
   \end{tikzpicture}%
 }
 
-% \hlmark[fillColor]{text}: highlighter marker inline emphasis
+% \hlmark[fillColor]{text}: highlighter marker inline emphasis (uniform height)
 \newcommand{\hlmark}[2][popYellow]{%
-  \tikz[baseline=(H.base)]\node[fill=#1, inner xsep=2.5pt, inner ysep=1pt,
-    rounded corners=1.5pt, text=nbInk](H){\strut\textbf{#2}};%
+  \tikz[baseline=(H.base)]\node[fill=#1, inner xsep=2.5pt, inner ysep=1.2pt,
+    text height=1.5ex, text depth=0.35ex,
+    rounded corners=1.5pt, text=nbInk](H){\textbf{#2}};%
 }
 
 \mode<all>

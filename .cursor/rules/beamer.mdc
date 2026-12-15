@@ -30,7 +30,7 @@ You are an expert Beamer LaTeX assistant. Follow these rules when creating, edit
 
 ## Templates & Default Preamble
 
-Prefer a bundled preset in `beamer/templates/<id>/` (`modern-minimal` default, `moloch-academic`, `clean-serif`, `terminal`, or `classic-madrid`; catalog in `beamer/templates/index.json`). Scaffold via `python3 beamer/scripts/init_deck.py <id> path/to/slides.tex` so companion `.sty` assets are copied automatically. Minimal fallback preamble:
+Prefer a bundled preset in `beamer/templates/<id>/` (`modern-minimal` default, `moloch-academic`, `clean-serif`, `terminal`, `neobrutal-lab`, or `classic-madrid`; catalog in `beamer/templates/index.json`). Scaffold via `python3 beamer/scripts/init_deck.py <id> path/to/slides.tex` so companion `.sty` assets are copied automatically. Minimal fallback preamble:
 
 ```latex
 \documentclass[aspectratio=169,10pt]{beamer}
@@ -75,7 +75,7 @@ Prefer a bundled preset in `beamer/templates/<id>/` (`modern-minimal` default, `
 12. **Color contrast ≥ 4.5:1** (WCAG AA). Never red+green binary contrasts. Use `\pos{}`, `\con{}`, `\HL{}`. Never `\renewcommand{\neg}`.
 13. **Never use `\tiny`** for user-facing content.
 14. **Backup slides** — 3–5 after Thank You with `\appendix`. Not counted in timing.
-15. **Columns & side-by-side boxes**: `\begin{columns}[T]`, two columns `0.48+0.48`, figure+text `0.50+0.45`. Never nest. Side-by-side boxes must share equal width and equal height (`\eqboxrow{<id>}`), with uniform thin borders and clear contrast against the background (no thick left-stripe accent bars).
+15. **Columns & same-row box alignment**: `\begin{columns}[T]`, two columns `0.48+0.48`, figure+text `0.50+0.45`. Never nest. Any boxes, cards, or inline badges/stickers on the same horizontal row MUST share identical height (`\eqboxrow{<id>}` for cards; fixed `text height`/`text depth` for badges), with uniform thin borders and clear contrast against the background (no thick left-stripe accent bars).
 
 ## Content Density (per slide)
 

@@ -23,7 +23,7 @@ Universal skill for academic Beamer presentations. Full lifecycle:
 > - `tikz` → [references/tikz-standards.md](./references/tikz-standards.md)
 > - `review`, `audit`, `pedagogy`, `excellence`, `devils-advocate`, `visual-check`, `validate`, `extract-figures` → [references/review-actions.md](./references/review-actions.md)
 > - Automated scripts → [scripts/init_deck.py](./scripts/init_deck.py) (scaffold from template) & [scripts/validate.py](./scripts/validate.py) (validate `.tex`/`.log`/PDF)
-> - Visual templates → [templates/index.json](./templates/index.json) & [templates/README.md](./templates/README.md) (`modern-minimal`, `moloch-academic`, `clean-serif`, `terminal`, `classic-madrid`)
+> - Visual templates → [templates/index.json](./templates/index.json) & [templates/README.md](./templates/README.md) (`modern-minimal`, `moloch-academic`, `clean-serif`, `terminal`, `neobrutal-lab`, `classic-madrid`)
 
 ---
 
@@ -41,6 +41,7 @@ python3 scripts/init_deck.py <template-id> path/to/slides.tex
 | **`moloch-academic`** | [templates/moloch-academic/](./templates/moloch-academic/template.tex) | Modern Moloch/Metropolis dark-slate header, balanced pastel cards, frametitle progress bar, `[standout]` pivot slides (seminars & defenses) |
 | **`clean-serif`** | [templates/clean-serif/](./templates/clean-serif/template.tex) | Academic serif matched to math, understated indigo rules, numbered AMS theorems (pure math & theory lectures) |
 | **`terminal`** | [templates/terminal/](./templates/terminal/template.tex) | Retro monospaced B&W window style (`beamerthemeterminal.sty` auto-copied by `init_deck.py`), `tbox`/`pbox`/`ibox`, `\terminalscreen` (systems / security / CLI talks) |
+| **`neobrutal-lab`** | [templates/neobrutal-lab/](./templates/neobrutal-lab/template.tex) | Vibrant Neo-Brutalist pop style (`beamerthemeneobrutallab.sty` auto-copied by `init_deck.py`), `popcard`, `\sticker`, `\hlmark` (energetic Math/AI/ML lectures & conference talks) |
 | **`classic-madrid`** | [templates/classic-madrid/](./templates/classic-madrid/template.tex) | Traditional Beamer `Madrid` theme (minimal dependencies / classic university talks) |
 
 Minimal fallback preamble if creating inline without running `init_deck.py`:
@@ -100,7 +101,7 @@ Minimal fallback preamble if creating inline without running `init_deck.py`:
 12. **Color and contrast standards** — WCAG AA contrast ≥ 4.5:1. Never use red+green for binary contrasts. Use `\pos{}` (blue), `\con{}` (orange), `\HL{}` (green), and `neutral` (gray). Limit palette to 3–5 colors.
 13. **Visual hierarchy in font sizes** — never use `\tiny` for any user-facing content (captions, labels, or plot annotations; use `\footnotesize` or `\scriptsize` minimum).
 14. **Backup slides** — after Thank You, include 3–5 backup slides under `\appendix` behind a `Backup Slides` divider. Backup slides do NOT count toward talk timing.
-15. **Columns & side-by-side box balance** — `\begin{columns}[T]` + `\column{W\textwidth}`: two columns `0.48` + `0.48`, figure+text `0.45–0.55` + `0.40–0.50`, max 3 columns (each `≤ 0.30`). Never nest columns. When placing two colored boxes side-by-side horizontally, give them **equal width (`0.48\textwidth`) and equal height** via `\eqboxrow{<id>}` (bundled in templates) so they stay visually balanced, and ensure cards have a clear border/tint contrast against the slide background (no thick left-stripe accent bars).
+15. **Columns & same-row box alignment** — `\begin{columns}[T]` + `\column{W\textwidth}`: two columns `0.48` + `0.48`, figure+text `0.45–0.55` + `0.40–0.50`, max 3 columns (each `≤ 0.30`). Never nest columns. **Any boxes, cards, flowchart nodes, or inline badges/stickers placed on the same horizontal row MUST share identical height** — use `\eqboxrow{<id>}` for side-by-side cards and fixed `text height`/`text depth` (or `\strut`) for inline pills/stickers. Maintain clear border/tint contrast against the background (no thick left-stripe accent bars).
 
 ---
 

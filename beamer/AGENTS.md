@@ -20,6 +20,7 @@ python3 scripts/init_deck.py <template-id> path/to/slides.tex
 - `moloch-academic` — `templates/moloch-academic/template.tex` (Moloch/Metropolis dark-slate header, balanced pastel cards, `[standout]` pivot slides).
 - `clean-serif` — `templates/clean-serif/template.tex` (serif typography matched to math, understated indigo rules, numbered AMS theorems).
 - `terminal` — `templates/terminal/template.tex` + `beamerthemeterminal.sty` (retro monospaced B&W terminal style, `tbox`/`pbox`/`ibox`, `\terminalscreen`).
+- `neobrutal-lab` — `templates/neobrutal-lab/template.tex` + `beamerthemeneobrutallab.sty` (vibrant Neo-Brutalist pop style, `popcard`, `\sticker`, `\hlmark`).
 - `classic-madrid` — `templates/classic-madrid/template.tex` (traditional Beamer `Madrid` preset).
 
 Minimal fallback preamble if creating inline:
@@ -79,7 +80,7 @@ Minimal fallback preamble if creating inline:
 12. **Color and contrast standards** — WCAG AA contrast ≥ 4.5:1. Never red+green binary contrasts. Use `\pos{}` (blue), `\con{}` (orange), `\HL{}` (green), `neutral` (gray). Limit palette to 3–5 colors.
 13. **Visual hierarchy in font sizes** — never use `\tiny` for any user-facing content.
 14. **Backup slides** — after Thank You, include 3–5 backup slides under `\appendix`. Not counted toward talk timing.
-15. **Columns & side-by-side box balance** — `\begin{columns}[T]` + `\column{W\textwidth}`: two columns `0.48` + `0.48`, figure+text `0.45–0.55` + `0.40–0.50`, max 3 columns (each `≤ 0.30`). Never nest columns. When placing two boxes side-by-side horizontally, enforce **equal width (`0.48\textwidth`) and equal height** via `\eqboxrow{<id>}` and maintain crisp border/fill contrast against the background (no thick left-stripe bars).
+15. **Columns & same-row box alignment** — `\begin{columns}[T]` + `\column{W\textwidth}`: two columns `0.48` + `0.48`, figure+text `0.45–0.55` + `0.40–0.50`, max 3 columns (each `≤ 0.30`). Never nest columns. **Any boxes, cards, or inline badges/stickers on the same horizontal row MUST share identical height** (`\eqboxrow{<id>}` for cards, fixed `text height`/`text depth` for inline badges) with crisp border/fill contrast against the background (no thick left-stripe bars).
 
 ---
 

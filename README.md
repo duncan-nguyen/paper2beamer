@@ -39,7 +39,7 @@ Need an editable PowerPoint at the end? Use the optional **Beamer-first, PowerPo
 - **Columns & layout rules** — enforced `columns[T]` patterns with gap/width constraints
 - **Backup slides** — automatic appendix section for anticipated Q&A
 - **Algorithm & code support** — `algorithm2e`, `listings`, `pgfplots` integration with per-slide line limits
-- **5 modern Beamer templates** — bundled XeLaTeX presets (`modern-minimal`, `moloch-academic`, `clean-serif`, `terminal`, `classic-madrid`) with graceful font fallbacks, uniform thin-bordered high-contrast cards, and `\eqboxrow` equal-height side-by-side box support
+- **6 modern Beamer templates** — bundled XeLaTeX presets (`modern-minimal`, `moloch-academic`, `clean-serif`, `terminal`, `neobrutal-lab`, `classic-madrid`) with graceful font fallbacks, uniform thin-bordered high-contrast cards, and `\eqboxrow` same-row equal-height support
 - **XeLaTeX only** — modern font handling, 16:9 aspect ratio, 10pt default
 - **Editable PPTX hand-off** — a documented workflow for rebuilding a verified Beamer deck with Codex Presentations without asking this skill to become a PowerPoint generator
 
@@ -341,7 +341,7 @@ To change this, either:
 
 ### Built-in & Custom Templates
 
-The skill bundles 5 self-contained XeLaTeX presets in `beamer/templates/<id>/` (catalog in `beamer/templates/index.json`, visual gallery in [beamer/templates/README.md](beamer/templates/README.md)). Initialize any preset in one command:
+The skill bundles 6 self-contained XeLaTeX presets in `beamer/templates/<id>/` (catalog in `beamer/templates/index.json`, visual gallery in [beamer/templates/README.md](beamer/templates/README.md)). Initialize any preset in one command:
 
 ```bash
 python3 beamer/scripts/init_deck.py modern-minimal path/to/slides.tex
@@ -353,6 +353,7 @@ python3 beamer/scripts/init_deck.py modern-minimal path/to/slides.tex
 | `moloch-academic` | Modern Moloch/Metropolis dark-slate header, balanced pastel cards, `[standout]` pivot slides | Seminars, journal clubs, defenses |
 | `clean-serif` | Academic serif matched to math, understated indigo rules, numbered AMS theorems | Pure math & theory lectures |
 | `terminal` | Retro monospaced black-and-white (`beamerthemeterminal.sty` auto-copied), window boxes, `\terminalscreen` | Systems, security, CLI/dev talks |
+| `neobrutal-lab` | Vibrant Neo-Brutalist pop (`beamerthemeneobrutallab.sty` auto-copied), `popcard`, `\sticker`, `\hlmark` | Energetic Math/AI/ML lectures & spotlights |
 | `classic-madrid` | Traditional Beamer Madrid layout | Classic university talks / minimal TeX |
 
 If you have your own custom Beamer preamble, header file, or theme, simply provide it — the skill will use yours instead of the built-in presets.
@@ -427,6 +428,7 @@ beamer-skill/
 │   │   ├── moloch-academic/        #   Modern Moloch/Metropolis seminar template
 │   │   ├── clean-serif/            #   Serif math & theory lecture template
 │   │   ├── terminal/               #   Retro B&W terminal template (+ beamerthemeterminal.sty)
+│   │   ├── neobrutal-lab/          #   Vibrant Neo-Brutalist pop template (+ beamerthemeneobrutallab.sty)
 │   │   └── classic-madrid/         #   Classic Madrid preset
 │   └── scripts/
 │       ├── init_deck.py            # Scaffold a new deck from templates/<id>/

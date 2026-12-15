@@ -42,6 +42,16 @@
       "compiler": "xelatex"
     },
     {
+      "id": "neobrutal-lab",
+      "entry": "neobrutal-lab/template.tex",
+      "assets": ["neobrutal-lab/beamerthemeneobrutallab.sty"],
+      "preview_pdf": "neobrutal-lab/preview.pdf",
+      "style": "Vibrant Neo-Brutalist pop cards with crisp black borders, hard offset shadows, and energetic pastel color blocks",
+      "best_for": ["Math/AI/ML lectures", "ICLR/ICML/ACL spotlights", "ICSE/ASE talks", "student-engaging decks"],
+      "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}", "popcard", "\\sticker[color]{}", "\\hlmark[color]{}", "\\nbtag{}"],
+      "compiler": "xelatex"
+    },
+    {
       "id": "classic-madrid",
       "entry": "classic-madrid/template.tex",
       "assets": [],
