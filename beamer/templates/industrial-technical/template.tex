@@ -1,0 +1,207 @@
+% !TEX program = xelatex
+% ============================================================
+% Template: industrial-technical (Industrial Spec-Sheet — ICML / MLSys / OSDI)
+% Requires: beamerthemeindustrial.sty in the same folder (auto-copied by init_deck.py).
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{industrial}
+
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{appendixnumberbeamer}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+
+% ---------- Metadata ----------
+\techdoc{ICML 2026 // ORAL // DOC-ID: QF-2026-04}
+\techtopic{SYSTEMS FOR ML \& QUANTIZATION}
+\techrev{REV 1.0}
+\techhw{NVIDIA H100 / B200}
+
+\title[QUANTFLOW // ICML 2026]{QuantFlow: Hardware-Aware FP4 Post-Training Quantization via Hadamard Incoherence}
+\author{H.\ Nguyen$^1$, J.\ Park$^1$, C.\ Laurent$^2$}
+\institute{$^1$ Carnegie Mellon Univ.\ $\cdot$ $^2$ Inria}
+\date{July 2026}
+
+\begin{document}
+
+% --- Slide 1: Spec-Sheet Title ---
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% --- Slide 2: Annotated Equation & Hardware Execution Pipeline ---
+\begin{frame}{Hadamard Rotation \& FP4 Group Quantization}
+  \begin{specbox}{Annotated Specification // Leader-Line Variable Callouts}
+    \begin{center}
+    \begin{tikzpicture}
+      \node[font=\Large] (eq) at (0,0) {$\widehat{W} = s_g \cdot Q_{\mathrm{E2M1}}\!\bigl(s_g^{-1} H_n W H_n^\top\bigr)$};
+      % Leader 1: s_g
+      \fill[TechBlue] (-2.15,0.34) circle (2.2pt);
+      \draw[TechInk, line width=0.65pt] (-2.15,0.34) -- (-2.6,0.95) -- (-3.6,0.95)
+        node[left, font=\ttfamily\bfseries\scriptsize, text=TechBlue] {DYNAMIC SCALE ($G=16$)};
+      % Leader 2: Q_E2M1
+      \fill[TechAmber] (-0.95,-0.34) circle (2.2pt);
+      \draw[TechInk, line width=0.65pt] (-0.95,-0.34) -- (-1.45,-0.95) -- (-2.55,-0.95)
+        node[left, font=\ttfamily\bfseries\scriptsize, text=TechAmber] {FP4 E2M1 GRID};
+      % Leader 3: H_n
+      \fill[TechBlue] (1.35,0.34) circle (2.2pt);
+      \draw[TechInk, line width=0.65pt] (1.35,0.34) -- (1.85,0.95) -- (2.9,0.95)
+        node[right, font=\ttfamily\bfseries\scriptsize, text=TechBlue] {WALSH-HADAMARD $H_n$};
+    \end{tikzpicture}
+    \end{center}
+  \end{specbox}
+
+  \vspace{2pt}
+  \begin{specbox}{Hardware Execution Pipeline // Zero Dequantization Overhead}
+    \begin{center}
+    \begin{tikzpicture}[
+      st/.style={draw=TechInk, line width=0.8pt, fill=TechBg, minimum width=2.45cm,
+                 minimum height=0.95cm, inner xsep=5pt, inner ysep=5pt,
+                 font=\scriptsize\bfseries, align=center},
+      arr/.style={-{Stealth[length=4.5pt]}, TechInk, line width=0.9pt},
+      scale=0.94, transform shape
+    ]
+      \node[st] (a) {\strut FP16 Weights\\{\ttfamily\scriptsize\strut Outliers}};
+      \node[st, right=0.85cm of a, fill=TechBlue, text=white, draw=TechBlue] (b) {\strut Fast Hadamard\\{\ttfamily\scriptsize\strut $O(d\log d)$}};
+      \node[st, right=0.85cm of b, draw=TechAmber, line width=1pt] (c) {\strut Outlier Clamp\\{\ttfamily\scriptsize\color{TechAmber}\strut Kurt: 42.8$\to$3.1}};
+      \node[st, right=0.85cm of c, fill=TechInk, text=white] (d) {\strut FP4 Tensor Core\\{\ttfamily\scriptsize\color{TechAmber}\strut 3.6$\times$ GEMM}};
+      \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \end{tikzpicture}
+    \end{center}
+  \end{specbox}
+\end{frame}
+
+% --- Slide 3: Llama-3-70B Quantization Benchmarks ---
+\begin{frame}{Llama-3-70B Quantization Benchmarks}
+  \begin{columns}[T]
+    \eqboxrow{ind-s3}
+    \column{0.48\textwidth}
+    \begin{specbox}{Tab 3.1 // WikiText-2 PPL \& H100 tok/s}
+      \vspace{2pt}
+      \begin{center}
+      \footnotesize
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        \textbf{Method} & \textbf{PPL$\downarrow$} & \textbf{0-Shot$\uparrow$} & \textbf{tok/s$\uparrow$} \\
+        \midrule
+        FP16 Baseline & 2.86 & 74.2\% & 412 \\
+        GPTQ-INT4~\cite{ref1} & 3.34 & 71.8\% & 1,040 \\
+        AWQ-INT4 & 3.19 & 72.6\% & 1,115 \\
+        QuaRot-FP4~\cite{ref2} & 3.11 & 73.0\% & 1,320 \\
+        \pos{QuantFlow-FP4} & \pos{2.92} & \pos{73.9\%} & \pos{1,490} \\
+        \bottomrule
+      \end{tabular}
+      \end{center}
+      \vspace{4pt}
+      {\ttfamily\scriptsize PPL GAP: \pos{+0.06} \quad $\cdot$ \quad SPEEDUP: \con{3.62$\times$}}
+    \end{specbox}
+
+    \column{0.48\textwidth}
+    \begin{specbox}{Fig 3.1 // Perplexity vs.\ Bit-Width}
+      \begin{center}
+      \begin{tikzpicture}
+        \begin{axis}[
+          width=5.6cm, height=3.85cm,
+          xmin=2.8, xmax=8.2, ymin=2.7, ymax=5.5,
+          xlabel={Effective Bit-Width}, ylabel={WikiText-2 PPL},
+          axis lines*=left, grid=major, grid style={TechGrid},
+          tick label style={font=\ttfamily\scriptsize},
+          label style={font=\ttfamily\scriptsize},
+          legend style={at={(0.98,0.96)}, anchor=north east, draw=TechInk,
+                        fill=white, font=\scriptsize}
+        ]
+          \addplot[color=TechBlue, mark=square*, line width=1.7pt] coordinates {(3,3.7) (4,2.92) (5,2.89) (6,2.87) (8,2.86)};
+          \addlegendentry{QuantFlow}
+          \addplot[color=TechInk, mark=*, line width=1.1pt] coordinates {(3,5.1) (4,3.34) (5,3.05) (6,2.94) (8,2.88)};
+          \addlegendentry{GPTQ}
+        \end{axis}
+      \end{tikzpicture}
+      \end{center}
+    \end{specbox}
+  \end{columns}
+\end{frame}
+
+% --- Slide 4: Outlier Kurtosis & Engineering Specs ---
+\begin{frame}{Outlier Kurtosis \& Deployment Specs}
+  \begin{columns}[T]
+    \eqboxrow{ind-s4}
+    \column{0.54\textwidth}
+    \begin{specbox}{Fig 4.1 // Activation Kurtosis (L1--L32)}
+      \begin{center}
+      \begin{tikzpicture}[xscale=0.42, yscale=0.65]
+        \node[anchor=west, font=\ttfamily\bfseries\scriptsize, text=TechAmber] at (0,3.3) {RAW FP16 (MAX KURT 42.8)};
+        \foreach \i/\c in {0/35,1/65,2/80,3/95,4/60,5/85,6/100,7/88,8/75,9/55,10/98,11/82,12/70,13/60,14/90,15/95} {
+          \filldraw[fill=TechAmber!\c!white, draw=TechInk, line width=0.4pt] (\i,2.0) rectangle ++(0.92,0.95);
+        }
+        \node[anchor=west, font=\ttfamily\bfseries\scriptsize, text=TechBlue] at (0,1.4) {AFTER QUANTFLOW HADAMARD (MEAN 3.1)};
+        \foreach \i/\c in {0/18,1/26,2/16,3/34,4/18,5/24,6/16,7/26,8/18,9/32,10/18,11/24,12/16,13/26,14/18,15/30} {
+          \filldraw[fill=TechBlue!\c!white, draw=TechInk, line width=0.4pt] (\i,0.1) rectangle ++(0.92,0.95);
+        }
+        \node[anchor=west, font=\ttfamily\scriptsize] at (0,-0.35) {L1};
+        \node[anchor=center, font=\ttfamily\scriptsize] at (8,-0.35) {L16};
+        \node[anchor=east, font=\ttfamily\scriptsize] at (15.9,-0.35) {L32};
+      \end{tikzpicture}
+      \end{center}
+    \end{specbox}
+
+    \column{0.42\textwidth}
+    \begin{specbox}{Engineering Takeaways}
+      \begin{itemize}
+        \item \pos{Near-Lossless FP4:} 13.8$\times$ kurtosis drop (+0.06 PPL vs.\ FP16)
+        \item \pos{Hardware Co-Design:} fused FHT + E2M1 in Tensor Core registers
+        \item \pos{Single-GPU 70B:} fits on 48\,GB GPU at \con{3.62$\times$} decode speed
+      \end{itemize}
+      \vspace{4pt}
+      \techtag[TechBlue]{H100 3.62$\times$}\ \techtag[TechAmber]{B200 4.90$\times$}
+    \end{specbox}
+  \end{columns}
+\end{frame}
+
+% --- References ---
+\begin{frame}{References}
+  \begin{thebibliography}{9}
+    \small
+    \bibitem{ref1} E.\ Frantar et al., ``GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers,'' \textit{ICLR}, 2023.
+    \bibitem{ref2} S.\ Ashkboos et al., ``QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs,'' \textit{NeurIPS}, 2024.
+  \end{thebibliography}
+\end{frame}
+
+% --- Thank You ---
+\begin{frame}[plain,noframenumbering]
+  \vfill
+  \begin{exampleblock}{Deployment \& Artifacts // Thank You}
+    {\Large\bfseries QuantFlow: Hardware-Aware FP4 Quantization}\\[8pt]
+    {\ttfamily\small H100 SPEEDUP: 3.62$\times$ \quad|\quad B200 FP4: 4.90$\times$ \quad|\quad GITHUB.COM/CMU-SYS/QUANTFLOW}
+  \end{exampleblock}
+  \vfill
+\end{frame}
+
+% ============================================================
+% BACKUP SLIDES
+% ============================================================
+\appendix
+
+\begin{frame}{Backup Slides}
+  \begin{center}
+    \techtag[TechInk]{SUPPLEMENTARY KERNEL SPECS}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: E2M1 Quantization Format}
+  \vspace{4pt}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Property} & \textbf{Value} \\
+    \midrule
+    Format & FP4 E2M1 (1 sign, 2 exponent, 1 mantissa) \\
+    Group Scale $s_g$ & FP8 E4M3 per block of $G = 16$ weights \\
+    Rotation Size & $n = 64$ Walsh-Hadamard block (register-resident) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\end{document}

@@ -33,6 +33,10 @@ python3 beamer/scripts/init_deck.py terminal path/to/systems_talk.tex
 | **`clean-serif`** | [`clean-serif/`](./clean-serif/) | Academic serif typography matched to math, understated indigo rules, numbered AMS theorems | Pure math, cryptography, theory lectures | `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`terminal`** | [`terminal/`](./terminal/) | Retro monospaced black-and-white window chrome (`IBM Plex Mono`/LM Mono), hard-shadow `tbox`/`pbox`/`ibox`, inverse `\terminalscreen` | Systems, security, compilers, developer/CLI talks | Bundled `beamerthemeterminal.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`neobrutal-lab`** | [`neobrutal-lab/`](./neobrutal-lab/) | Vibrant Neo-Brutalist pop cards with crisp black borders, hard offset shadows, `popcard`, `\sticker`, `\hlmark` | Math/AI/ML lectures, ICLR/ICML/ACL/ICSE spotlights | Bundled `beamerthemeneobrutallab.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
+| **`neo-swiss`** | [`neo-swiss/`](./neo-swiss/) | Strict International Typographic Style grid (0px radius, 1px hairlines, Vermilion Red accent for active paths & Ours) | ICLR / ICML / ACL Orals | Bundled `beamerthemeneoswiss.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
+| **`risograph-zine`** | [`risograph-zine/`](./risograph-zine/) | Independent print-studio Risograph look (Riso Cream, 1.3pt ink borders, 3pt hard shadows, Cobalt + Orange overprint) | NeurIPS / ICML Spotlights, robotics & generative models | Bundled `beamerthemerisograph.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
+| **`bauhaus-colorblock`** | [`bauhaus-colorblock/`](./bauhaus-colorblock/) | Architectural full-bleed color-blocking (Ultramarine Blue, Signal Yellow, Bauhaus Vermilion on Warm Bone) | CVPR / ICCV / ECCV Highlights, 3D vision & multimodal | Bundled `beamerthemebauhaus.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
+| **`industrial-technical`** | [`industrial-technical/`](./industrial-technical/) | Engineering spec-sheet with 4-corner `+` crosshairs, Blueprint Light canvas, Signal Blue & Amber callouts | ICML / MLSys / OSDI / ICSE Orals, systems & quantization | Bundled `beamerthemeindustrial.sty`, `fontspec`, `tcolorbox`, `appendixnumberbeamer` |
 | **`classic-madrid`** | [`classic-madrid/`](./classic-madrid/) | Traditional Beamer Madrid blue header & structured blocks | Traditional university talks, minimal TeX installs | Core Beamer + `appendixnumberbeamer` |
 
 ## Visual Previews
@@ -72,7 +76,35 @@ python3 beamer/scripts/init_deck.py terminal path/to/systems_talk.tex
 |---|---|---|---|
 | ![neobrutal-lab title](./neobrutal-lab/previews/slide1.png) | ![neobrutal-lab cards](./neobrutal-lab/previews/slide2.png) | ![neobrutal-lab table](./neobrutal-lab/previews/slide3.png) | ![neobrutal-lab thankyou](./neobrutal-lab/previews/slide4.png) |
 
-### 6. `classic-madrid`
+### 6. `neo-swiss`
+- Starter: [`neo-swiss/template.tex`](./neo-swiss/template.tex) · Theme: [`neo-swiss/beamerthemeneoswiss.sty`](./neo-swiss/beamerthemeneoswiss.sty) · PDF: [`neo-swiss/preview.pdf`](./neo-swiss/preview.pdf)
+
+| Title Grid | Method & Pipeline | Benchmarks & Scaling | Ablation & Takeaways |
+|---|---|---|---|
+| ![neo-swiss title](./neo-swiss/previews/slide1.png) | ![neo-swiss method](./neo-swiss/previews/slide2.png) | ![neo-swiss exp](./neo-swiss/previews/slide3.png) | ![neo-swiss ablation](./neo-swiss/previews/slide4.png) |
+
+### 7. `risograph-zine`
+- Starter: [`risograph-zine/template.tex`](./risograph-zine/template.tex) · Theme: [`risograph-zine/beamerthemerisograph.sty`](./risograph-zine/beamerthemerisograph.sty) · PDF: [`risograph-zine/preview.pdf`](./risograph-zine/preview.pdf)
+
+| Overprint Title | Rectified Flow | Benchmarks & NFE | Takeaways |
+|---|---|---|---|
+| ![risograph-zine title](./risograph-zine/previews/slide1.png) | ![risograph-zine flow](./risograph-zine/previews/slide2.png) | ![risograph-zine exp](./risograph-zine/previews/slide3.png) | ![risograph-zine takeaways](./risograph-zine/previews/slide4.png) |
+
+### 8. `bauhaus-colorblock`
+- Starter: [`bauhaus-colorblock/template.tex`](./bauhaus-colorblock/template.tex) · Theme: [`bauhaus-colorblock/beamerthemebauhaus.sty`](./bauhaus-colorblock/beamerthemebauhaus.sty) · PDF: [`bauhaus-colorblock/preview.pdf`](./bauhaus-colorblock/preview.pdf)
+
+| Split Title | Color-Coded Pipeline | Pareto Frontier | Latency & Ablation |
+|---|---|---|---|
+| ![bauhaus title](./bauhaus-colorblock/previews/slide1.png) | ![bauhaus method](./bauhaus-colorblock/previews/slide2.png) | ![bauhaus pareto](./bauhaus-colorblock/previews/slide3.png) | ![bauhaus latency](./bauhaus-colorblock/previews/slide4.png) |
+
+### 9. `industrial-technical`
+- Starter: [`industrial-technical/template.tex`](./industrial-technical/template.tex) · Theme: [`industrial-technical/beamerthemeindustrial.sty`](./industrial-technical/beamerthemeindustrial.sty) · PDF: [`industrial-technical/preview.pdf`](./industrial-technical/preview.pdf)
+
+| Spec-Sheet Title | Leader-Line Equation | Bit-Width Curve | Kurtosis Heatmap |
+|---|---|---|---|
+| ![industrial title](./industrial-technical/previews/slide1.png) | ![industrial spec](./industrial-technical/previews/slide2.png) | ![industrial exp](./industrial-technical/previews/slide3.png) | ![industrial kurtosis](./industrial-technical/previews/slide4.png) |
+
+### 10. `classic-madrid`
 - Starter: [`classic-madrid/template.tex`](./classic-madrid/template.tex) · PDF: [`classic-madrid/preview.pdf`](./classic-madrid/preview.pdf)
 
 | Title Slide | Two-Column Layout | Table Slide |

@@ -34,7 +34,11 @@ Conduct a **content-driven interview** (via `AskUserQuestion` / interactive prom
    - `moloch-academic` — modern Moloch/Metropolis seminar & defense style with `[standout]` slides
    - `clean-serif` — understated serif style for math/theory lectures
    - `terminal` — retro monospaced black-and-white style (`beamerthemeterminal.sty` auto-copied) for systems, security, or developer talks
-   - `neobrutal-lab` — vibrant Neo-Brutalist pop style (`beamerthemeneobrutallab.sty` auto-copied) for energetic Math/AI/ML lectures & conference talks
+   - `neobrutal-lab` — vibrant Neo-Brutalist pop style (`beamerthemeneobrutallab.sty`) for energetic Math/AI/ML lectures & conference talks
+   - `neo-swiss` — strict Swiss editorial hairline grid (`beamerthemeneoswiss.sty`) for ICLR/ICML/ACL Orals
+   - `risograph-zine` — independent Risograph print-studio style (`beamerthemerisograph.sty`) for NeurIPS/ICML Spotlights
+   - `bauhaus-colorblock` — architectural full-bleed color-blocking (`beamerthemebauhaus.sty`) for CVPR/ICCV Highlights
+   - `industrial-technical` — engineering spec-sheet with 4-corner `+` crosshairs (`beamerthemeindustrial.sty`) for ICML/MLSys/ICSE Orals
    - `classic-madrid` — traditional Beamer Madrid style
 
 **Optional question** (ask when the talk is a journal club, defense, or user seems to want rehearsal support):

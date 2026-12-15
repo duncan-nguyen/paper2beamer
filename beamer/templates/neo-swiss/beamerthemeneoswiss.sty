@@ -1,0 +1,244 @@
+% ============================================================
+%  beamerthemeneoswiss.sty
+%  Neo-Swiss Editorial Beamer theme (ICLR / ICML / ACL Oral style).
+%  Strict International Typographic Style grid: 0px radius, 1px hairlines,
+%  Vermilion Red reserved exclusively for active paths & Ours.
+%  Requires XeLaTeX or LuaLaTeX (fontspec).
+%  Usage: \usetheme{neoswiss}
+% ============================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeneoswiss}[2026/12/15 v1.0 Neo-Swiss Editorial Beamer theme]
+
+\RequirePackage{iftex}
+\ifTUTeX\else
+  \PackageError{beamerthemeneoswiss}
+    {This theme requires XeLaTeX or LuaLaTeX}
+    {Compile with xelatex instead of pdflatex.}
+\fi
+
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+
+% ---------- Typography ----------
+\IfFontExistsTF{Inter}{%
+  \setsansfont{Inter}[
+    UprightFont = * Regular,
+    BoldFont = * Bold,
+    ItalicFont = * Italic,
+    BoldItalicFont = * Bold Italic,
+    Scale = 0.94
+  ]
+}{%
+  \IfFontExistsTF{Lato}{\setsansfont{Lato}[Scale=0.98]}{}%
+}
+\IfFontExistsTF{IBM Plex Mono}{%
+  \setmonofont{IBM Plex Mono}[Scale=0.86]
+}{%
+  \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.84]}{}%
+}
+\usefonttheme{professionalfonts}
+
+% ---------- Neo-Swiss Editorial Palette ----------
+\definecolor{PaperWhite}{HTML}{FAFAFA}
+\definecolor{DeepInk}{HTML}{111111}
+\definecolor{Vermilion}{HTML}{D9381E}
+\definecolor{HairlineGray}{HTML}{D4D4D4}
+\definecolor{MutedSlate}{HTML}{666666}
+
+% Skill-standard semantic aliases
+\colorlet{positive}{DeepInk}
+\colorlet{negative}{MutedSlate}
+\colorlet{emphasis}{Vermilion}
+\colorlet{neutral}{MutedSlate}
+\colorlet{cbPurple}{DeepInk}
+
+\newcommand{\pos}[1]{\textcolor{DeepInk}{\textbf{#1}}}
+\newcommand{\con}[1]{\textcolor{MutedSlate}{#1}}
+\newcommand{\HL}[1]{\textcolor{Vermilion}{\textbf{#1}}}
+\providecommand{\eqboxrow}[1]{\tcbset{equal height group=#1}}
+
+% ---------- User Metadata Helpers ----------
+\def\swiss@venue{ICLR 2026 $\cdot$ ORAL PRESENTATION}
+\def\swiss@session{SESSION 04A // LONG-CONTEXT MODELING}
+\def\swiss@meta{ARXIV:2601.04821}
+\def\swiss@metriclabel{COMPLEXITY}
+\def\swiss@metricval{O(N log N)}
+\newcommand{\swissvenue}[1]{\def\swiss@venue{#1}}
+\newcommand{\swisssession}[1]{\def\swiss@session{#1}}
+\newcommand{\swissmeta}[1]{\def\swiss@meta{#1}}
+\newcommand{\swissmetric}[2]{\def\swiss@metriclabel{#1}\def\swiss@metricval{#2}}
+\newcommand{\insertswissvenue}{\swiss@venue}
+
+\providecommand{\twod}[1]{\ifnum#1<10 0\fi\number#1}
+
+% ---------- Base Beamer Setup ----------
+\setbeamersize{text margin left=9mm, text margin right=9mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=PaperWhite}
+\setbeamercolor{normal text}{fg=DeepInk}
+\setbeamercolor{structure}{fg=DeepInk}
+\setbeamercolor{frametitle}{fg=DeepInk, bg=PaperWhite}
+\setbeamercolor{itemize item}{fg=Vermilion}
+\setbeamercolor{itemize subitem}{fg=MutedSlate}
+\setbeamercolor{enumerate item}{fg=Vermilion}
+
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize, series=\mdseries}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+
+\setbeamertemplate{itemize item}{\raisebox{0.18ex}{\tikz\fill[Vermilion] (0,0) rectangle (3.5pt,3.5pt);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.22ex}{\tikz\fill[MutedSlate] (0,0) rectangle (3.5pt,1.2pt);}}
+
+% ---------- Swiss Grid Title Page ----------
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % Top index rule
+    \draw[DeepInk, line width=0.8pt]
+      ([yshift=-1.05cm]current page.north west) -- ([yshift=-1.05cm]current page.north east);
+    % Middle split rule
+    \draw[DeepInk, line width=0.8pt]
+      ([yshift=-6.25cm]current page.north west) -- ([yshift=-6.25cm]current page.north east);
+    % Bottom 3-column dividers
+    \draw[DeepInk, line width=0.8pt]
+      ([xshift=6.8cm,yshift=-6.25cm]current page.north west) -- ([xshift=6.8cm]current page.south west);
+    \draw[DeepInk, line width=0.8pt]
+      ([xshift=11.8cm,yshift=-6.25cm]current page.north west) -- ([xshift=11.8cm]current page.south west);
+    % Vermilion accent cell (bottom-right)
+    \fill[Vermilion]
+      ([xshift=11.8cm,yshift=-6.25cm]current page.north west) rectangle (current page.south east);
+
+    % Top index labels
+    \node[anchor=west, text=Vermilion, font=\ttfamily\bfseries\scriptsize]
+      at ([xshift=0.9cm,yshift=-0.52cm]current page.north west) {\swiss@venue};
+    \node[anchor=center, text=MutedSlate, font=\ttfamily\scriptsize]
+      at ([yshift=-0.52cm]current page.north) {\swiss@session};
+    \node[anchor=east, text=DeepInk, font=\ttfamily\bfseries\scriptsize]
+      at ([xshift=-0.9cm,yshift=-0.52cm]current page.north east) {01 / \twod{\inserttotalframenumber}};
+
+    % Paper meta & massive title
+    \node[anchor=north west, text=MutedSlate, font=\ttfamily\scriptsize]
+      at ([xshift=0.9cm,yshift=-1.55cm]current page.north west) {\swiss@meta};
+    \node[anchor=south west, text width=14.0cm, font=\bfseries\fontsize{23}{27}\selectfont, text=DeepInk]
+      at ([xshift=0.9cm,yshift=-5.85cm]current page.north west) {\inserttitle};
+
+    % Bottom row: Authors | Affiliations | Vermilion Metric
+    \node[anchor=north west, text=MutedSlate, font=\ttfamily\scriptsize]
+      at ([xshift=0.9cm,yshift=-6.55cm]current page.north west) {AUTHORS};
+    \node[anchor=south west, text width=5.6cm, font=\bfseries\small, text=DeepInk]
+      at ([xshift=0.9cm,yshift=0.55cm]current page.south west) {\insertauthor};
+
+    \node[anchor=north west, text=MutedSlate, font=\ttfamily\scriptsize]
+      at ([xshift=7.2cm,yshift=-6.55cm]current page.north west) {AFFILIATIONS};
+    \node[anchor=south west, text width=4.3cm, font=\footnotesize, text=DeepInk]
+      at ([xshift=7.2cm,yshift=0.55cm]current page.south west) {\insertinstitute};
+
+    \node[anchor=north west, text=PaperWhite!80, font=\ttfamily\scriptsize]
+      at ([xshift=12.15cm,yshift=-6.55cm]current page.north west) {\swiss@metriclabel};
+    \node[anchor=south west, text=PaperWhite, font=\ttfamily\bfseries\Large]
+      at ([xshift=12.15cm,yshift=0.55cm]current page.south west) {\swiss@metricval};
+  \end{tikzpicture}%
+}
+
+% ---------- Frametitle: Strict Hairline Header ----------
+\setbeamertemplate{frametitle}{%
+  \vspace{0.25cm}
+  \begin{beamercolorbox}[wd=\textwidth, sep=0pt]{frametitle}
+    {\ttfamily\bfseries\small\color{Vermilion}\twod{\insertframenumber}}\hspace{8pt}%
+    \usebeamerfont{frametitle}\insertframetitle
+    \hfill
+    {\ttfamily\scriptsize\color{MutedSlate}\insertshorttitle}
+  \end{beamercolorbox}
+  \vspace{4pt}
+  {\color{DeepInk}\hrule height 0.8pt}
+  \vspace{3pt}
+}
+
+% ---------- Minimal Swiss Footer ----------
+\setbeamertemplate{footline}{%
+  \ifnum\insertframenumber>1
+    \hspace{9mm}{\color{HairlineGray}\rule{\dimexpr\paperwidth-18mm\relax}{0.6pt}}\par
+    \begin{beamercolorbox}[wd=\paperwidth, ht=2.5ex, dp=1.4ex, leftskip=9mm, rightskip=9mm]{footline}
+      {\ttfamily\color{MutedSlate}\swiss@venue}%
+      \hfill%
+      {\ttfamily\bfseries\color{DeepInk}\twod{\insertframenumber}\,/\,\twod{\inserttotalframenumber}}
+    \end{beamercolorbox}
+  \fi
+}
+
+% ---------- Clean Swiss Section Divider ----------
+\AtBeginSection[]{
+  \begin{frame}[plain,noframenumbering]
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[DeepInk, line width=0.8pt]
+        ([yshift=-1.05cm]current page.north west) -- ([yshift=-1.05cm]current page.north east);
+      \node[anchor=west, text=Vermilion, font=\ttfamily\bfseries\scriptsize]
+        at ([xshift=0.9cm,yshift=-0.52cm]current page.north west) {\swiss@venue};
+      \node[anchor=west, text=Vermilion, font=\ttfamily\bfseries\fontsize{42}{44}\selectfont]
+        at ([xshift=0.9cm,yshift=-3.6cm]current page.north west) {\twod{\thesection}};
+      \draw[DeepInk, line width=1pt]
+        ([xshift=0.9cm,yshift=-4.6cm]current page.north west) -- ([xshift=-0.9cm,yshift=-4.6cm]current page.north east);
+      \node[anchor=north west, text width=14cm, text=DeepInk, font=\bfseries\fontsize{24}{28}\selectfont]
+        at ([xshift=0.9cm,yshift=-5.0cm]current page.north west) {\insertsectionhead};
+    \end{tikzpicture}
+  \end{frame}
+}
+
+% ---------- Sharp Hairline Editorial Blocks (0px radius, uniform 0.8pt border) ----------
+\tcbset{
+  swisscard/.style={
+    enhanced, sharp corners, boxrule=0.8pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    toptitle=3.5pt, bottomtitle=3pt,
+    fonttitle=\ttfamily\bfseries\scriptsize,
+    titlerule=0.6pt,
+    before skip=5pt, after skip=5pt
+  }
+}
+
+\setbeamertemplate{block begin}{%
+  \begin{tcolorbox}[swisscard, colback=PaperWhite, colframe=DeepInk,
+                    colbacktitle=PaperWhite, coltitle=DeepInk,
+                    titlerule style={HairlineGray}, title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block end}{\end{tcolorbox}}
+
+\setbeamertemplate{block alerted begin}{%
+  \begin{tcolorbox}[swisscard, colback=PaperWhite, colframe=Vermilion,
+                    colbacktitle=Vermilion!8, coltitle=Vermilion,
+                    titlerule style={Vermilion!40}, title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block alerted end}{\end{tcolorbox}}
+
+\setbeamertemplate{block example begin}{%
+  \begin{tcolorbox}[swisscard, colback=DeepInk!4, colframe=DeepInk,
+                    colbacktitle=DeepInk, coltitle=PaperWhite,
+                    titlerule style={DeepInk}, title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block example end}{\end{tcolorbox}}
+
+% ---------- Signature Editorial Components ----------
+% \swisseq{Label}{Display Math}
+\newcommand{\swisseq}[2]{%
+  \par\vspace{3pt}%
+  {\color{DeepInk}\hrule height 0.7pt}\vspace{4pt}%
+  {\ttfamily\bfseries\scriptsize\color{Vermilion}#1}\par\vspace{2pt}%
+  {\centering $\displaystyle #2$\par}\vspace{4pt}%
+  {\color{DeepInk}\hrule height 0.7pt}\vspace{4pt}%
+}
+
+% \swisstakeaway{01}{Headline}{Body}
+\newcommand{\swisstakeaway}[3]{%
+  \noindent\begin{tabular}{@{}p{0.9cm}@{\hspace{8pt}}p{\dimexpr\linewidth-0.9cm-8pt\relax}@{}}
+    {\ttfamily\bfseries\Large\color{Vermilion}#1} &
+    {\bfseries\small\color{DeepInk}#2}\par\vspace{1pt}{\footnotesize\color{MutedSlate}#3}
+  \end{tabular}\par\vspace{4pt}{\color{HairlineGray}\hrule height 0.5pt}\vspace{5pt}%
+}
+
+\mode<all>
+\endinput

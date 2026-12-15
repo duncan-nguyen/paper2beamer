@@ -1,0 +1,228 @@
+% ============================================================
+%  beamerthemerisograph.sty
+%  Risograph Zine Beamer theme (NeurIPS / ICML Spotlight style).
+%  Independent print-studio aesthetic: Riso Cream canvas, uniform 1.4pt ink
+%  borders all 4 sides, hard 3pt solid offset shadows, Cobalt + Orange overprint.
+%  Requires XeLaTeX or LuaLaTeX (fontspec).
+%  Usage: \usetheme{risograph}
+% ============================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemerisograph}[2026/12/15 v1.0 Risograph Zine Beamer theme]
+
+\RequirePackage{iftex}
+\ifTUTeX\else
+  \PackageError{beamerthemerisograph}
+    {This theme requires XeLaTeX or LuaLaTeX}
+    {Compile with xelatex instead of pdflatex.}
+\fi
+
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+
+% ---------- Typography ----------
+\IfFontExistsTF{Space Grotesk}{%
+  \setsansfont{Space Grotesk}[Scale=0.95]
+}{%
+  \IfFontExistsTF{Inter}{%
+    \setsansfont{Inter}[
+      UprightFont = * Regular,
+      BoldFont = * Bold,
+      ItalicFont = * Italic,
+      BoldItalicFont = * Bold Italic,
+      Scale = 0.94
+    ]
+  }{\IfFontExistsTF{Lato}{\setsansfont{Lato}[Scale=0.98]}{}}%
+}
+\IfFontExistsTF{IBM Plex Mono}{%
+  \setmonofont{IBM Plex Mono}[Scale=0.86]
+}{%
+  \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.84]}{}%
+}
+\usefonttheme{professionalfonts}
+
+% ---------- Risograph Zine Palette ----------
+\definecolor{RisoCream}{HTML}{F5F1E6}
+\definecolor{RisoInk}{HTML}{18181B}
+\definecolor{RisoCobalt}{HTML}{1D4ED8}
+\definecolor{RisoOrange}{HTML}{F94E1F}
+\definecolor{RisoTeal}{HTML}{0D9488}
+
+% Skill-standard semantic aliases
+\colorlet{positive}{RisoCobalt}
+\colorlet{negative}{RisoOrange}
+\colorlet{emphasis}{RisoTeal}
+\definecolor{neutral}{gray}{0.45}
+\colorlet{cbPurple}{RisoCobalt}
+
+\newcommand{\pos}[1]{\textcolor{RisoCobalt}{\textbf{#1}}}
+\newcommand{\con}[1]{\textcolor{RisoOrange}{\textbf{#1}}}
+\newcommand{\HL}[1]{\textcolor{RisoTeal}{\textbf{#1}}}
+\providecommand{\eqboxrow}[1]{\tcbset{equal height group=#1}}
+
+% ---------- User Metadata Helpers ----------
+\def\riso@venue{NEURIPS 2026 $\cdot$ SPOTLIGHT}
+\def\riso@topic{ROBOTICS \& GENERATIVE CONTROL}
+\def\riso@url{SPECTRALFLOW.AI}
+\newcommand{\risovenue}[1]{\def\riso@venue{#1}}
+\newcommand{\risotopic}[1]{\def\riso@topic{#1}}
+\newcommand{\risourl}[1]{\def\riso@url{#1}}
+\newcommand{\insertrisourl}{\riso@url}
+
+\providecommand{\twod}[1]{\ifnum#1<10 0\fi\number#1}
+
+% ---------- Base Beamer Setup ----------
+\setbeamersize{text margin left=8mm, text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=RisoCream}
+\setbeamercolor{normal text}{fg=RisoInk}
+\setbeamercolor{structure}{fg=RisoInk}
+\setbeamercolor{frametitle}{fg=RisoInk, bg=RisoCream}
+\setbeamercolor{itemize item}{fg=RisoOrange}
+\setbeamercolor{itemize subitem}{fg=RisoCobalt}
+\setbeamercolor{enumerate item}{fg=RisoCobalt}
+
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+
+\setbeamertemplate{itemize item}{\raisebox{0.18ex}{\tikz\fill[RisoOrange] (0,0) rectangle (4pt,4pt);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.2ex}{\tikz\fill[RisoCobalt] (0,0) rectangle (3.5pt,1.5pt);}}
+
+% ---------- Risograph Overprint Title Page ----------
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % Overprint circles (XeLaTeX/xdvipdfmx-safe translucent overlap)
+    \fill[RisoCobalt, fill opacity=0.82] ([xshift=-4.4cm,yshift=-3.1cm]current page.north east) circle (1.75cm);
+    \fill[RisoOrange, fill opacity=0.82] ([xshift=-2.4cm,yshift=-4.0cm]current page.north east) circle (1.65cm);
+    % Top-left stamp with hard offset shadow
+    \fill[RisoInk] ([xshift=0.9cm,yshift=-1.3cm]current page.north west) rectangle ([xshift=5.6cm,yshift=-0.62cm]current page.north west);
+    \filldraw[fill=RisoCream, draw=RisoInk, line width=1.3pt]
+      ([xshift=0.8cm,yshift=-1.2cm]current page.north west) rectangle ([xshift=5.5cm,yshift=-0.52cm]current page.north west);
+    \node[font=\ttfamily\bfseries\scriptsize, text=RisoInk]
+      at ([xshift=3.15cm,yshift=-0.86cm]current page.north west) {\riso@venue};
+
+    % Top-right topic stamp
+    \fill[RisoInk] ([xshift=-5.8cm,yshift=-1.2cm]current page.north east) rectangle ([xshift=-0.8cm,yshift=-0.52cm]current page.north east);
+    \node[font=\ttfamily\bfseries\scriptsize, text=RisoCream]
+      at ([xshift=-3.3cm,yshift=-0.86cm]current page.north east) {\riso@topic};
+
+    % Bold Uppercase Title
+    \node[anchor=west, text width=11.4cm, font=\bfseries\fontsize{22}{26}\selectfont, text=RisoInk]
+      at ([xshift=0.8cm,yshift=-4.35cm]current page.north west) {\MakeUppercase{\inserttitle}};
+
+    % Bottom Author Frame (Uniform 1.3pt Border + Hard Shadow)
+    \fill[RisoInk] ([xshift=0.9cm,yshift=0.58cm]current page.south west) rectangle ([xshift=-0.7cm,yshift=1.48cm]current page.south east);
+    \filldraw[fill=RisoCream, draw=RisoInk, line width=1.3pt]
+      ([xshift=0.8cm,yshift=0.68cm]current page.south west) rectangle ([xshift=-0.8cm,yshift=1.58cm]current page.south east);
+    \filldraw[fill=RisoTeal, draw=RisoInk, line width=1.3pt]
+      ([xshift=-4.2cm,yshift=0.68cm]current page.south east) rectangle ([xshift=-0.8cm,yshift=1.58cm]current page.south east);
+    \draw[RisoInk, line width=1.3pt]
+      ([xshift=6.6cm,yshift=0.68cm]current page.south west) -- ([xshift=6.6cm,yshift=1.58cm]current page.south west);
+
+    \node[anchor=west, font=\ttfamily\bfseries\scriptsize, text=RisoInk]
+      at ([xshift=1.05cm,yshift=1.13cm]current page.south west) {\insertauthor};
+    \node[anchor=west, font=\ttfamily\scriptsize, text=RisoInk]
+      at ([xshift=6.85cm,yshift=1.13cm]current page.south west) {\insertinstitute};
+    \node[anchor=center, font=\ttfamily\bfseries\scriptsize, text=white]
+      at ([xshift=-2.5cm,yshift=1.13cm]current page.south east) {\riso@url};
+  \end{tikzpicture}%
+}
+
+% ---------- Frametitle ----------
+\setbeamertemplate{frametitle}{%
+  \vspace{0.25cm}
+  \begin{beamercolorbox}[wd=\textwidth, sep=0pt]{frametitle}
+    {\ttfamily\bfseries\small\color{RisoOrange}\twod{\insertframenumber}\ /}\hspace{6pt}%
+    \usebeamerfont{frametitle}\MakeUppercase{\insertframetitle}
+    \hfill
+    \risostamp{\insertshorttitle}
+  \end{beamercolorbox}
+  \vspace{4pt}
+  {\color{RisoInk}\hrule height 1.3pt}
+  \vspace{3pt}
+}
+
+% ---------- Footer ----------
+\setbeamertemplate{footline}{%
+  \ifnum\insertframenumber>1
+    \hspace{8mm}{\color{RisoInk}\rule{\dimexpr\paperwidth-16mm\relax}{0.8pt}}\par
+    \begin{beamercolorbox}[wd=\paperwidth, ht=2.5ex, dp=1.4ex, leftskip=8mm, rightskip=8mm]{footline}
+      {\ttfamily\bfseries\color{RisoCobalt}\riso@venue}%
+      \hfill%
+      {\ttfamily\bfseries\color{RisoInk}[\,\twod{\insertframenumber}\,/\,\twod{\inserttotalframenumber}\,]}
+    \end{beamercolorbox}
+  \fi
+}
+
+% ---------- Section Divider ----------
+\AtBeginSection[]{
+  \begin{frame}[plain,noframenumbering]
+    \begin{tikzpicture}[remember picture, overlay]
+      \begin{scope}[blend group=multiply]
+        \fill[RisoCobalt] ([xshift=-3.6cm,yshift=-4.4cm]current page.north east) circle (1.9cm);
+        \fill[RisoOrange] ([xshift=-2.1cm,yshift=-5.1cm]current page.north east) circle (1.6cm);
+      \end{scope}
+    \end{tikzpicture}
+    \vfill
+    \risostamp[RisoOrange]{SECTION \twod{\thesection}}\par\vspace{10pt}
+    {\fontsize{26}{30}\selectfont\bfseries\MakeUppercase{\insertsectionhead}}
+    \vfill
+  \end{frame}
+}
+
+% ---------- Uniform 1.3pt Ink-Bordered Riso Cards (0px radius, 3pt hard shadow) ----------
+\tcbset{
+  risobase/.style={
+    enhanced, sharp corners, boxrule=1.3pt, colframe=RisoInk,
+    shadow={3pt}{-3pt}{0pt}{fill=RisoInk},
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    toptitle=3.5pt, bottomtitle=3pt,
+    fonttitle=\ttfamily\bfseries\scriptsize,
+    titlerule=1pt, titlerule style={RisoInk},
+    before skip=5pt, after skip=5pt
+  }
+}
+
+\setbeamertemplate{block begin}{%
+  \begin{tcolorbox}[risobase, colback=RisoCream, colbacktitle=RisoCobalt!14, coltitle=RisoCobalt,
+                    title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block end}{\end{tcolorbox}}
+
+\setbeamertemplate{block alerted begin}{%
+  \begin{tcolorbox}[risobase, colback=RisoCream, colbacktitle=RisoOrange!18, coltitle=RisoOrange!90!black,
+                    title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block alerted end}{\end{tcolorbox}}
+
+\setbeamertemplate{block example begin}{%
+  \begin{tcolorbox}[risobase, colback=RisoCobalt, coltext=RisoCream,
+                    colbacktitle=RisoCobalt, coltitle=RisoCream,
+                    titlerule style={RisoCream!40}, title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block example end}{\end{tcolorbox}}
+
+% ---------- Custom Components ----------
+% \begin{risocard}[bgColor]{Title} ... \end{risocard}
+\newtcolorbox{risocard}[2][RisoCream]{
+  risobase, colback=#1, colbacktitle=#1, coltitle=RisoOrange,
+  titlerule style={RisoInk}, title={\MakeUppercase{#2}}
+}
+
+% \risostamp[bgColor]{text}: uniform-height bordered stamp
+\newcommand{\risostamp}[2][RisoCream]{%
+  \begin{tikzpicture}[baseline=(S.base)]
+    \node[draw=RisoInk, line width=1pt, fill=#1,
+          inner xsep=5.5pt, inner ysep=2pt, text height=1.5ex, text depth=0.35ex,
+          font=\ttfamily\bfseries\scriptsize,
+          text=\ifx#1\RisoCream RisoInk\else RisoInk\fi] (S) {#2};
+  \end{tikzpicture}%
+}
+
+\mode<all>
+\endinput

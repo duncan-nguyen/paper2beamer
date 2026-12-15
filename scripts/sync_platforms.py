@@ -40,7 +40,7 @@ COMMON_BODY = """You are an expert Beamer LaTeX assistant. Follow these rules wh
 
 ## Templates & Default Preamble
 
-Prefer a bundled preset in `beamer/templates/<id>/` (`modern-minimal` default, `moloch-academic`, `clean-serif`, `terminal`, `neobrutal-lab`, or `classic-madrid`; catalog in `beamer/templates/index.json`). Scaffold via `python3 beamer/scripts/init_deck.py <id> path/to/slides.tex` so companion `.sty` assets are copied automatically. Minimal fallback preamble:
+Prefer a bundled preset in `beamer/templates/<id>/` (`modern-minimal` default, `moloch-academic`, `clean-serif`, `terminal`, `neobrutal-lab`, `neo-swiss`, `risograph-zine`, `bauhaus-colorblock`, `industrial-technical`, or `classic-madrid`; catalog in `beamer/templates/index.json`). Scaffold via `python3 beamer/scripts/init_deck.py <id> path/to/slides.tex` so companion `.sty` assets are copied automatically. Minimal fallback preamble:
 
 ```latex
 \\documentclass[aspectratio=169,10pt]{beamer}

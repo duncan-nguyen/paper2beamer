@@ -1,0 +1,198 @@
+% !TEX program = xelatex
+% ============================================================
+% Template: risograph-zine (Risograph Zine — NeurIPS / ICML Spotlight)
+% Requires: beamerthemerisograph.sty in the same folder (auto-copied by init_deck.py).
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{risograph}
+
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{appendixnumberbeamer}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+
+% ---------- Metadata ----------
+\risovenue{NEURIPS 2026 $\cdot$ SPOTLIGHT}
+\risotopic{ROBOTICS \& GENERATIVE CONTROL}
+\risourl{SPECTRALFLOW.AI}
+
+\title[NFE = 1 CONTROL]{SpectralFlow: Single-Step Rectified Flow Matching for Dexterous Visuomotor Policies}
+\author{M.\ Chen$^1$, L.\ Rossi$^2$, A.\ Okafor$^1$}
+\institute{$^1$ Stanford Univ.\ \quad $^2$ ETH Zurich}
+\date{Dec 2026}
+
+\begin{document}
+
+% --- Slide 1: Risograph Overprint Title ---
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% --- Slide 2: Straightened Flow Matching ---
+\begin{frame}{Straightened Flow Matching}
+  \begin{columns}[T]
+    \eqboxrow{riso-s2}
+    \column{0.55\textwidth}
+    \begin{block}{Fig 1. Rectified ODE Trajectory in Action Space}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.78, transform shape]
+        \filldraw[fill=RisoCobalt!14, draw=RisoInk, line width=1.1pt] (0,0) rectangle (1.9,3.7);
+        \node[font=\ttfamily\bfseries\scriptsize, text=RisoCobalt] at (0.95,3.3) {NOISE $p_0$};
+        \node[font=\ttfamily\scriptsize] at (0.95,2.9) {$\mathcal{N}(0, I)$};
+        \filldraw[fill=RisoCobalt, draw=RisoInk] (0.7,2.1) circle (3pt);
+        \filldraw[fill=RisoCobalt, draw=RisoInk] (1.1,1.4) circle (3pt);
+        \filldraw[fill=RisoCobalt, draw=RisoInk] (0.8,0.7) circle (3pt);
+
+        \filldraw[fill=RisoOrange!16, draw=RisoInk, line width=1.1pt] (6.1,0) rectangle (8.0,3.7);
+        \node[font=\ttfamily\bfseries\scriptsize, text=RisoOrange] at (7.05,3.3) {ACTIONS $p_1$};
+        \node[font=\ttfamily\scriptsize] at (7.05,2.9) {SE(3) Grip};
+
+        \draw[RisoInk, dashed, line width=1pt] (0.8,2.1) .. controls (2.5,3.4) and (4.8,0.6) .. (6.5,2.1);
+        \node[font=\ttfamily\scriptsize] at (3.9,3.2) {Curved DDIM (50 steps)};
+
+        \draw[-{Stealth[length=5pt]}, RisoOrange, line width=1.8pt] (0.8,2.1) -- (6.5,2.1);
+        \draw[-{Stealth[length=5pt]}, RisoCobalt, line width=1.5pt] (1.2,1.4) -- (6.5,1.4);
+        \draw[-{Stealth[length=5pt]}, RisoTeal, line width=1.5pt] (0.9,0.7) -- (6.5,0.7);
+
+        \node[fill=RisoCream, draw=RisoInk, line width=1.1pt, font=\scriptsize\bfseries, inner sep=4pt]
+          at (3.95,1.4) {$v_\theta(x_t, t \mid \text{obs})$};
+      \end{tikzpicture}
+      \end{center}
+    \end{block}
+
+    \column{0.42\textwidth}
+    \begin{alertblock}{Rectified Flow Objective}
+      \[
+        \mathcal{L}_{\mathrm{RF}} = \mathbb{E}\bigl\|v_\theta(x_t, t) - (x_1 - x_0)\bigr\|^2
+      \]
+      Couples Gaussian noise to expert joint trajectories along straight lines~\cite{ref1}.
+      \vspace{4pt}
+
+      \textbf{Spectral Regularization:}
+      \[
+        \mathcal{L}_{\mathrm{spec}} = \lambda \bigl\|\nabla_x v_\theta\bigr\|_2^2
+      \]
+      Eliminates high-frequency jitter on 100\,Hz robot arms.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% --- Slide 3: Benchmarks & Bar Chart ---
+\begin{frame}{Dexterous Manipulation Benchmarks}
+  \begin{columns}[T]
+    \eqboxrow{riso-s3}
+    \column{0.48\textwidth}
+    \begin{block}{Table 1. Success (\%) \& Control Freq}
+      \vspace{2pt}
+      \begin{center}
+      \footnotesize
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        \textbf{Policy} & \textbf{Reorient} & \textbf{Fold} & \textbf{Hz} \\
+        \midrule
+        Diffusion~\cite{ref2} & 84.0 & 72.0 & 12 \\
+        ACT & 81.2 & 76.5 & 58 \\
+        Consistency & 86.4 & 78.2 & 84 \\
+        \con{SpectralFlow} & \con{93.2} & \con{89.8} & \con{118} \\
+        \bottomrule
+      \end{tabular}
+      \end{center}
+      \vspace{4pt}
+      {\ttfamily\scriptsize\textbf{AVG: 91.4\%} $\cdot$ \pos{9.8$\times$ faster than Diffusion}}
+    \end{block}
+
+    \column{0.48\textwidth}
+    \begin{block}{Fig 2. Success (\%) vs.\ NFE}
+      \begin{center}
+      \begin{tikzpicture}
+        \begin{axis}[
+          width=5.6cm, height=3.8cm,
+          xmode=log, xtick={1,2,4,10,50}, xticklabels={1,2,4,10,50},
+          ymin=0, ymax=105,
+          xlabel={NFE}, ylabel={Success (\%)},
+          axis lines*=left, line width=1pt,
+          tick label style={font=\ttfamily\scriptsize},
+          label style={font=\ttfamily\scriptsize},
+          legend style={at={(0.98,0.06)}, anchor=south east, draw=RisoInk,
+                        fill=RisoCream, font=\scriptsize}
+        ]
+          \addplot[color=RisoOrange, mark=square*, line width=1.8pt] coordinates {(1,91.4) (2,92.1) (4,92.5) (10,92.8) (50,93.0)};
+          \addlegendentry{Ours}
+          \addplot[color=RisoInk, dashed, mark=*, line width=1.2pt] coordinates {(1,14.2) (2,34) (4,58) (10,76) (50,84)};
+          \addlegendentry{DDIM}
+        \end{axis}
+      \end{tikzpicture}
+      \end{center}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% --- Slide 4: Real-World Takeaways ---
+\begin{frame}{Real-World Deployment \& Takeaways}
+  \begin{columns}[T]
+    \eqboxrow{riso-s4}
+    \column{0.48\textwidth}
+    \begin{block}{01 // Single-Step Inference}
+      Retains \pos{91.4\%} success at \textbf{NFE=1}, removing the multi-step diffusion bottleneck in reactive closed-loop control.
+    \end{block}
+
+    \column{0.48\textwidth}
+    \begin{alertblock}{02 // Jitter-Free Hardware}
+      Spectral norm regularization cuts joint-torque spikes by \con{41\%} on a real 16-DoF Allegro Hand at \textbf{118\,Hz}.
+    \end{alertblock}
+  \end{columns}
+
+  \vspace{10pt}
+  {\color{RisoInk}\hrule height 1pt}\vspace{8pt}
+  \risostamp[RisoTeal]{\color{white}03 // OPEN CODE}\hspace{8pt}%
+  {\small Full PyTorch training scripts, MuJoCo benchmarks, and real-robot videos at \textbf{\texttt{spectralflow.ai}}.}
+\end{frame}
+
+% --- References ---
+\begin{frame}{References}
+  \begin{thebibliography}{9}
+    \small
+    \bibitem{ref1} X.\ Liu et al., ``Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow,'' \textit{ICLR}, 2023.
+    \bibitem{ref2} C.\ Chi et al., ``Diffusion Policy: Visuomotor Policy Learning via Action Diffusion,'' \textit{RSS}, 2023.
+  \end{thebibliography}
+\end{frame}
+
+% --- Thank You ---
+\begin{frame}[plain,noframenumbering]
+  \vfill
+  \begin{exampleblock}{Thank You — Questions \& Discussion}
+    {\Large\bfseries SpectralFlow: 118\,Hz Dexterous Control}\\[8pt]
+    {\ttfamily\small \insertauthor\quad // \quad \insertrisourl}
+  \end{exampleblock}
+  \vfill
+\end{frame}
+
+% ============================================================
+% BACKUP SLIDES
+% ============================================================
+\appendix
+
+\begin{frame}{Backup Slides}
+  \begin{center}
+    \risostamp{SUPPLEMENTARY HARDWARE SPECS}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: Allegro Hand Setup}
+  \vspace{4pt}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Parameter} & \textbf{Specification} \\
+    \midrule
+    End-Effector & 16-DoF Allegro Hand + UR5e arm \\
+    Control Loop & 118\,Hz closed-loop (NFE = 1) \\
+    Camera Input & Dual wrist + third-person RGB (224$\times$224) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\end{document}

@@ -52,6 +52,46 @@
       "compiler": "xelatex"
     },
     {
+      "id": "neo-swiss",
+      "entry": "neo-swiss/template.tex",
+      "assets": ["neo-swiss/beamerthemeneoswiss.sty"],
+      "preview_pdf": "neo-swiss/preview.pdf",
+      "style": "Strict International Typographic Style grid: 0px radius, 1px black hairlines, Vermilion Red accent exclusively for active paths & Ours",
+      "best_for": ["ICLR/ICML/ACL Orals", "long-context/LLM papers", "editorial academic talks"],
+      "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}", "\\swissvenue{}", "\\swissmetric{}{}", "\\swisseq{}{}", "\\swisstakeaway{}{}{}"],
+      "compiler": "xelatex"
+    },
+    {
+      "id": "risograph-zine",
+      "entry": "risograph-zine/template.tex",
+      "assets": ["risograph-zine/beamerthemerisograph.sty"],
+      "preview_pdf": "risograph-zine/preview.pdf",
+      "style": "Independent Risograph print-studio aesthetic: Riso Cream canvas, uniform 1.3pt ink borders, 3pt hard offset shadows, Cobalt + Orange overprint",
+      "best_for": ["NeurIPS/ICML Spotlights", "robotics & generative modeling", "creative research decks"],
+      "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}", "risocard", "\\risostamp[color]{}", "\\risovenue{}", "\\risourl{}"],
+      "compiler": "xelatex"
+    },
+    {
+      "id": "bauhaus-colorblock",
+      "entry": "bauhaus-colorblock/template.tex",
+      "assets": ["bauhaus-colorblock/beamerthemebauhaus.sty"],
+      "preview_pdf": "bauhaus-colorblock/preview.pdf",
+      "style": "Architectural full-bleed color-blocking with functional primary coding (Ultramarine Blue, Signal Yellow, Bauhaus Vermilion on Warm Bone)",
+      "best_for": ["CVPR/ICCV/ECCV Highlights", "3D vision & multimodal papers", "bold architectural talks"],
+      "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}", "\\bauhausbanner{}{}", "\\bauhausdot{}", "\\bauhausvenue{}"],
+      "compiler": "xelatex"
+    },
+    {
+      "id": "industrial-technical",
+      "entry": "industrial-technical/template.tex",
+      "assets": ["industrial-technical/beamerthemeindustrial.sty"],
+      "preview_pdf": "industrial-technical/preview.pdf",
+      "style": "Engineering specification sheet: 4-corner registration crosshairs (+), Blueprint Light canvas, crisp 0.7pt borders, Signal Blue & Amber callouts",
+      "best_for": ["ICML/MLSys/OSDI/ICSE Orals", "systems for ML", "quantization & hardware co-design"],
+      "helpers": ["\\pos{}", "\\con{}", "\\HL{}", "\\eqboxrow{<id>}", "specbox", "\\techtag[color]{}", "\\techdoc{}", "\\techhw{}"],
+      "compiler": "xelatex"
+    },
+    {
       "id": "classic-madrid",
       "entry": "classic-madrid/template.tex",
       "assets": [],

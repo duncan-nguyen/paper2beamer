@@ -1,0 +1,208 @@
+% !TEX program = xelatex
+% ============================================================
+% Template: neo-swiss (Neo-Swiss Editorial — ICLR / ICML / ACL Oral)
+% Requires: beamerthemeneoswiss.sty in the same folder (auto-copied by init_deck.py).
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{neoswiss}
+
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{appendixnumberbeamer}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+
+% ---------- Metadata ----------
+\swissvenue{ICLR 2026 $\cdot$ ORAL PRESENTATION}
+\swisssession{SESSION 04A // LONG-CONTEXT MODELING}
+\swissmeta{ARXIV:2601.04821 \quad // \quad GITHUB.COM/CSAIL-NLP/SPARSEROUTE}
+\swissmetric{COMPLEXITY}{O(N log N)}
+
+\title[SPARSEROUTE // ICLR 2026]{SparseRoute: Sub-Quadratic Long-Context Reasoning via Dynamic Token Merging}
+\author{E.\ Vance$^1$, K.\ Takahashi$^2$, S.\ Patel$^1$}
+\institute{$^1$ MIT CSAIL \\ $^2$ University of Tokyo}
+\date{May 2026}
+
+\begin{document}
+
+% --- Slide 1: Swiss Grid Title ---
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% --- Slide 2: Method & Architecture ---
+\begin{frame}{Method: Dynamic Top-$k$ Sparse Token Merging}
+  \begin{columns}[T]
+    \column{0.44\textwidth}
+    {\ttfamily\scriptsize\color{MutedSlate}PROBLEM FORMULATION}\\[3pt]
+    {\small Standard attention incurs \texttt{O(N\textsuperscript{2})} cost over long contexts. SparseRoute scores token saliency per layer and merges low-entropy tokens into compact KV prototypes.}
+
+    \swisseq{EQ. (1) ROUTER GATING SCORE}{g_i = \mathrm{TopK}_k\!\bigl(\sigma(W_r\,\mathrm{LN}(h_i))\bigr) \in \{0,1\}}
+    \swisseq{EQ. (2) ASYMPTOTIC COMPLEXITY}{\mathrm{Cost}(N) = \mathcal{O}(Nk + k^2) = \mathcal{O}(N\log N)}
+
+    {\ttfamily\scriptsize\color{MutedSlate}BUDGET: $k = 0.25N$ $\cdot$ ZERO RETRAINING}
+
+    \column{0.53\textwidth}
+    {\ttfamily\scriptsize\color{MutedSlate}FIG 1. SPARSEROUTE LAYER PIPELINE}\\[4pt]
+    \begin{center}
+    \begin{tikzpicture}[
+      box/.style={draw=DeepInk, line width=0.9pt, fill=PaperWhite, minimum width=1.45cm,
+                  minimum height=0.85cm, font=\scriptsize\bfseries, align=center},
+      rbox/.style={draw=Vermilion, line width=1.2pt, fill=PaperWhite, minimum width=1.6cm,
+                   minimum height=0.9cm, font=\scriptsize\bfseries, align=center},
+      arr/.style={-{Stealth[length=4.5pt]}, DeepInk, line width=0.9pt},
+      rarr/.style={-{Stealth[length=4.5pt]}, Vermilion, line width=1.2pt},
+      scale=0.78, transform shape
+    ]
+      \node[box] (in) at (0,0) {Input\\{\ttfamily\scriptsize $X$}};
+      \node[box] (ln) at (2.0,0) {Layer\\Norm};
+      \node[rbox, text=Vermilion] (rt) at (4.1,0) {Top-$k$\\Router};
+      \node[rbox, minimum width=2.1cm] (ca) at (6.7,1.35) {Cross-Attn\\\textcolor{Vermilion}{\ttfamily\scriptsize $Q_{\mathrm{act}} K_{\mathrm{mrg}}^\top$}};
+      \node[box, minimum width=2.1cm] (kv) at (6.7,-1.35) {Merged KV\\{\ttfamily\scriptsize Bipartite}};
+
+      \draw[arr] (in) -- (ln);
+      \draw[rarr] (ln) -- (rt);
+      \draw[rarr] (rt.north) |- node[above right, font=\ttfamily\scriptsize, text=Vermilion] {Top-$k$ (25\%)} (ca.west);
+      \draw[arr] (rt.south) |- node[below right, font=\ttfamily\scriptsize, text=MutedSlate] {Merge (75\%)} (kv.west);
+      \draw[arr, dashed] (kv.north) -- node[right, font=\ttfamily\scriptsize, text=MutedSlate] {$K, V$} (ca.south);
+      \draw[arr, dashed] (in.north) -- ++(0,2.0) -| node[pos=0.25, above, font=\ttfamily\scriptsize, text=MutedSlate] {Identity Residual Skip (+)} (ca.north);
+    \end{tikzpicture}
+    \end{center}
+  \end{columns}
+\end{frame}
+
+% --- Slide 3: Experiments & Scaling Figure ---
+\begin{frame}{Experiments: Long-Context Benchmarks \& Scaling}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    {\ttfamily\scriptsize\color{MutedSlate}TABLE 1. ZERO-SHOT LONG-CONTEXT EVALUATION}\\[6pt]
+    \footnotesize\setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      \textbf{Model} & \textbf{RULER} & \textbf{LongB.} & \textbf{Speed} \\
+      \midrule
+      Llama-3.1-8B & 77.4 & 48.6 & 1.00$\times$ \\
+      Mamba-2-8B & 64.2 & 42.1 & 3.85$\times$ \\
+      RingAttn-8B & 76.8 & 48.2 & 1.42$\times$ \\
+      \HL{SparseRoute} & \HL{81.9} & \HL{51.4} & \HL{3.40$\times$} \\
+      \bottomrule
+    \end{tabular}
+
+    \vspace{10pt}
+    {\color{DeepInk}\hrule height 0.8pt}\vspace{6pt}
+    {\ttfamily\scriptsize\color{MutedSlate}PEAK GAIN AT 128K}\\[2pt]
+    {\ttfamily\bfseries\LARGE\color{Vermilion}+4.5\%}\quad
+    {\footnotesize\color{MutedSlate}vs.\ dense Llama-3.1-8B while cutting prefill latency by 70.6\%~\cite{ref1}.}
+
+    \column{0.48\textwidth}
+    {\ttfamily\scriptsize\color{MutedSlate}FIG 2. ACCURACY (\%) VS.\ CONTEXT LENGTH}\\[4pt]
+    \begin{center}
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=5.6cm, height=4.6cm,
+        xmode=log, log basis x={2},
+        xtick={8,32,64,128,256},
+        xticklabels={8K,32K,64K,128K,256K},
+        ymin=45, ymax=100,
+        ylabel={Accuracy (\%)}, xlabel={Context Length},
+        ymajorgrids=true, grid style={HairlineGray},
+        axis lines*=left,
+        tick label style={font=\ttfamily\scriptsize},
+        label style={font=\ttfamily\scriptsize},
+        legend style={at={(0.03,0.04)}, anchor=south west, draw=DeepInk,
+                      fill=PaperWhite, font=\scriptsize}
+      ]
+        \addplot[color=Vermilion, mark=*, line width=1.8pt] coordinates {(8,92) (32,89) (64,86) (128,81.9) (256,76.8)};
+        \addlegendentry{SparseRoute (Ours)}
+        \addplot[color=DeepInk, mark=square*, line width=1.1pt] coordinates {(8,91) (32,86) (64,81) (128,77.4) (256,67.2)};
+        \addlegendentry{Llama-3.1-8B}
+        \addplot[color=MutedSlate, dashed, mark=triangle*, line width=1pt] coordinates {(8,85) (32,76) (64,69) (128,64.2) (256,52.1)};
+        \addlegendentry{Mamba-2-8B}
+      \end{axis}
+    \end{tikzpicture}
+    \end{center}
+  \end{columns}
+\end{frame}
+
+% --- Slide 4: Ablations & Takeaways ---
+\begin{frame}{Ablation Study \& Key Takeaways}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    {\ttfamily\scriptsize\color{MutedSlate}FIG 3. ROUTING ABLATION (RULER-128K)}\\[6pt]
+    \begin{center}
+    \begin{tikzpicture}
+      \begin{axis}[
+        xbar, bar width=11pt, bar shift=0pt,
+        width=5.1cm, height=4.6cm,
+        xmin=45, xmax=96,
+        enlarge y limits=0.22,
+        symbolic y coords={Random,Stride,Cosine,Ours},
+        ytick={Random,Stride,Cosine,Ours},
+        yticklabels={Random Drop,Uniform Stride,Cosine Merge,\textbf{Learned Top-$k$}},
+        xlabel={RULER-128K Accuracy (\%)},
+        axis lines*=left, xmajorgrids=true, grid style={HairlineGray},
+        tick label style={font=\scriptsize},
+        label style={font=\ttfamily\scriptsize},
+        nodes near coords, every node near coord/.append style={font=\ttfamily\scriptsize, anchor=west, xshift=2pt}
+      ]
+        \addplot[fill=HairlineGray, draw=DeepInk] coordinates {(56.8,Random) (61.4,Stride)};
+        \addplot[fill=DeepInk, draw=DeepInk] coordinates {(74.2,Cosine)};
+        \addplot[fill=Vermilion, draw=Vermilion] coordinates {(81.9,Ours)};
+      \end{axis}
+    \end{tikzpicture}
+    \end{center}
+
+    \column{0.48\textwidth}
+    \swisstakeaway{01}{Sub-Quadratic Without Retraining}{Drop-in router adapts pretrained Transformers to 256K context in under 400 steps.}
+    \swisstakeaway{02}{Higher Accuracy Than Dense Attention}{Merging redundant tokens suppresses attention sink noise (+4.5\% retrieval).}
+    \swisstakeaway{03}{Open-Source Triton Kernels}{Fused Top-$k$ gather and bipartite merge kernels reach 3.40$\times$ prefill speedup~\cite{ref2}.}
+  \end{columns}
+\end{frame}
+
+% --- References ---
+\begin{frame}{References}
+  \begin{thebibliography}{9}
+    \small
+    \bibitem{ref1} C.-P.\ Hsieh et al., ``RULER: What's the Real Context Size of Your Long-Context Language Models?'' \textit{COLM}, 2024.
+    \bibitem{ref2} T.\ Dao, ``FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning,'' \textit{ICLR}, 2024.
+  \end{thebibliography}
+\end{frame}
+
+% --- Thank You ---
+\begin{frame}[plain,noframenumbering]
+  \vfill
+  {\ttfamily\bfseries\scriptsize\color{Vermilion}\insertswissvenue}\par\vspace{6pt}
+  {\fontsize{30}{34}\selectfont\bfseries Thank You}\par\vspace{6pt}
+  {\color{DeepInk}\hrule height 1pt}\vspace{10pt}
+  {\small\color{MutedSlate}Questions \& Discussion \quad // \quad \texttt{GITHUB.COM/CSAIL-NLP/SPARSEROUTE}}
+  \vfill
+\end{frame}
+
+% ============================================================
+% BACKUP SLIDES
+% ============================================================
+\appendix
+
+\begin{frame}{Backup Slides}
+  \begin{center}
+    {\ttfamily\small\color{MutedSlate}ADDITIONAL HYPERPARAMETERS \& KERNEL PROFILING}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: Router Overhead Breakdown}
+  \vspace{4pt}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Component} & \textbf{Params} & \textbf{Latency Share} \\
+    \midrule
+    Linear Saliency Gate $W_r$ & 0.13M & 1.1\% \\
+    Top-$k$ Selection + Gather & --- & 2.4\% \\
+    Bipartite Soft Merge & --- & 3.2\% \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\end{document}

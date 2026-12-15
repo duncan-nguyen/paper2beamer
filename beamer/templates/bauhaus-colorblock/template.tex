@@ -1,0 +1,217 @@
+% !TEX program = xelatex
+% ============================================================
+% Template: bauhaus-colorblock (Bauhaus Color-Block — CVPR / ICCV Highlight)
+% Requires: beamerthemebauhaus.sty in the same folder (auto-copied by init_deck.py).
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{bauhaus}
+
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,mathtools}
+\usepackage{appendixnumberbeamer}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+
+% ---------- Metadata ----------
+\bauhausvenue{CVPR 2026 $\cdot$ HIGHLIGHT}
+\bauhaustopic{3D VISION \& NEURAL RENDERING}
+\bauhauskicker{FEED-FORWARD 4D RECONSTRUCTION $\cdot$ 43 FPS}
+\bauhausurl{OMNIFIELD4D.GITHUB.IO}
+
+\title[OMNIFIELD-4D // CVPR 2026]{OmniField-4D: Feed-Forward Dynamic Gaussian Splatting from Monocular Video}
+\author{D.\ Lindqvist$^1$, Y.\ Wang$^2$, R.\ Kapoor$^1$}
+\institute{$^1$ Max Planck Institute $\cdot$ $^2$ UC Berkeley}
+\date{June 2026}
+
+\begin{document}
+
+% --- Slide 1: Bauhaus Split Title ---
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% --- Slide 2: Functional Geometry & Dynamics Pipeline ---
+\begin{frame}{Functional Geometry \& Dynamics Pipeline}
+  \begin{center}
+  \begin{tikzpicture}[
+    arr/.style={-{Stealth[length=5pt]}, BauCharcoal, line width=1.2pt},
+    scale=0.80, transform shape
+  ]
+    \node[draw=BauCharcoal, line width=1.2pt, fill=WarmBone, minimum width=2.0cm, minimum height=1.15cm,
+          font=\scriptsize\bfseries, align=center] (in) at (0,0) {Monocular\\Frames $I_t$};
+    \node[fill=BauCharcoal, text=WarmBone, minimum width=2.3cm, minimum height=1.25cm,
+          font=\scriptsize\bfseries, align=center] (vit) at (2.8,0) {ViT Backbone\\\textcolor{BauYellow}{\ttfamily\scriptsize Cross-Frame}};
+    \node[fill=BauBlue, text=white, minimum width=2.9cm, minimum height=1.1cm,
+          font=\scriptsize\bfseries, align=center] (geo) at (6.2,1.0) {Canonical 3D Gaussians\\{\ttfamily\scriptsize $G_0=\{\mu,\Sigma,\alpha,c\}$}};
+    \node[fill=BauYellow, text=BauCharcoal, minimum width=2.9cm, minimum height=1.1cm,
+          font=\scriptsize\bfseries, align=center] (dyn) at (6.2,-1.0) {SE(3) Deformation Field\\{\ttfamily\scriptsize $\Delta\mu(t), \Delta R(t)$}};
+    \node[fill=BauRed, text=white, minimum width=2.3cm, minimum height=1.25cm,
+          font=\scriptsize\bfseries, align=center] (ras) at (9.6,0) {Differentiable\\Rasterizer};
+    \node[circle, fill=BauCharcoal, text=BauYellow, minimum size=1.15cm,
+          font=\ttfamily\bfseries\scriptsize] (out) at (11.8,0) {4D RGB};
+
+    \draw[arr] (in) -- (vit);
+    \draw[arr] (vit.east) -- (geo.west);
+    \draw[arr] (vit.east) -- (dyn.west);
+    \draw[arr] (geo.east) -- (ras.west);
+    \draw[arr] (dyn.east) -- (ras.west);
+    \draw[arr] (ras) -- (out);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{6pt}
+  {\color{BauCharcoal}\hrule height 1pt}\par\vspace{10pt}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    {\ttfamily\bfseries\scriptsize\color{BauBlue}CANONICAL 3D COVARIANCE}\\[5pt]
+    {\small $\Sigma = R S S^\top R^\top$}\\[4pt]
+    {\small $G(x) = \exp\!\bigl(-\tfrac{1}{2}(x-\mu)^\top\Sigma^{-1}(x-\mu)\bigr)$}
+
+    \column{0.48\textwidth}
+    {\ttfamily\bfseries\scriptsize\color{BauRed}TIME-CONDITIONED SE(3) DEFORMATION}\\[5pt]
+    {\small $\mu(t) = \mu_0 + \Delta\mu(t)$}\\[4pt]
+    {\small $R(t) = \Delta R(t)\cdot R_0$}
+  \end{columns}
+\end{frame}
+
+% --- Slide 3: Evaluation & Speed-Quality Pareto ---
+\begin{frame}{Quantitative Evaluation \& Speed-Quality Pareto}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    {\ttfamily\bfseries\scriptsize\color{BauBlue}TABLE 1. DYCHECK BENCHMARK}\\[5pt]
+    \footnotesize\setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}l>{\ttfamily}r>{\ttfamily}r>{\ttfamily}r>{\ttfamily}r@{}}
+      \toprule
+      \textbf{Method} & \normalfont\textbf{PSNR$\uparrow$} & \normalfont\textbf{SSIM$\uparrow$} & \normalfont\textbf{LPIPS$\downarrow$} & \normalfont\textbf{FPS$\uparrow$} \\
+      \midrule
+      HyperNeRF~\cite{ref1} & 22.4 & 0.692 & 0.298 & 0.4 \\
+      4D-GS~\cite{ref2} & 25.1 & 0.784 & 0.214 & 28.0 \\
+      Deform-3DGS & 25.6 & 0.798 & 0.196 & 19.5 \\
+      \HL{OmniField-4D} & \HL{27.8} & \HL{0.861} & \HL{0.142} & \HL{43.2} \\
+      \bottomrule
+    \end{tabular}
+
+    \vspace{8pt}
+    \bauhausbanner[BauYellow]{Zero Per-Scene Optimization}{+2.2 dB PSNR}
+
+    \column{0.48\textwidth}
+    {\ttfamily\bfseries\scriptsize\color{BauCharcoal}FIG 2. PARETO FRONTIER (PSNR VS.\ LOG FPS)}\\[2pt]
+    \begin{center}
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=5.5cm, height=4.5cm,
+        xmode=log, xmin=0.3, xmax=85, ymin=20, ymax=29.5,
+        xtick={0.5,5,20,50}, xticklabels={0.5,5,20,50},
+        xlabel={Rendering Speed (FPS, Log)}, ylabel={PSNR (dB)},
+        axis lines*=left, grid=major, grid style={BauCharcoal!14},
+        tick label style={font=\ttfamily\scriptsize},
+        label style={font=\ttfamily\scriptsize}
+      ]
+        \addplot[BauRed, dashed, line width=1pt] coordinates {(0.4,22.4) (19.5,25.6) (43.2,27.8)};
+        \addplot[only marks, mark=*, mark size=3.5pt, color=BauCharcoal] coordinates {(0.4,22.4)}
+          node[right=3pt, font=\scriptsize] {HyperNeRF};
+        \addplot[only marks, mark=*, mark size=3.8pt, color=BauBlue] coordinates {(19.5,25.6)}
+          node[above left=1pt, font=\scriptsize] {Deform-3DGS};
+        \addplot[only marks, mark=*, mark size=3.8pt, color=BauYellow, draw=BauCharcoal] coordinates {(28.0,25.1)}
+          node[below=3pt, font=\scriptsize] {4D-GS};
+        \addplot[only marks, mark=diamond*, mark size=5.5pt, color=BauRed] coordinates {(43.2,27.8)}
+          node[above left=2pt, font=\scriptsize\bfseries, text=BauRed] {Ours (43.2 FPS)};
+      \end{axis}
+    \end{tikzpicture}
+    \end{center}
+  \end{columns}
+\end{frame}
+
+% --- Slide 4: Latency Breakdown & Ablation ---
+\begin{frame}{System Efficiency \& Component Ablation}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{exampleblock}{23.0\,ms Total Inference (43.2 FPS)}
+      Single forward pass reconstructs 120K dynamic 3D Gaussians directly from monocular RGB video.
+    \end{exampleblock}
+
+    \vspace{4pt}
+    {\ttfamily\bfseries\scriptsize\color{BauBlue}PER-FRAME LATENCY BREAKDOWN}\\[4pt]
+    \begin{tikzpicture}[xscale=0.28]
+      \fill[BauCharcoal] (0,0) rectangle (14,0.85) node[midway, text=white, font=\ttfamily\bfseries\scriptsize] {Enc: 14ms};
+      \fill[BauYellow] (14,0) rectangle (20,0.85) node[midway, text=BauCharcoal, font=\ttfamily\bfseries\scriptsize] {SE(3): 6};
+      \fill[BauRed] (20,0) rectangle (23,0.85) node[midway, text=white, font=\ttfamily\bfseries\scriptsize] {3};
+      \node[below=2pt, font=\ttfamily\scriptsize] at (0,0) {0ms};
+      \node[below=2pt, font=\ttfamily\scriptsize] at (14,0) {14ms};
+      \node[below=2pt, font=\ttfamily\bfseries\scriptsize, text=BauRed] at (23,0) {23ms};
+    \end{tikzpicture}
+
+    \column{0.48\textwidth}
+    {\ttfamily\bfseries\scriptsize\color{BauBlue}TABLE 2. COMPONENT ABLATION}\\[4pt]
+    \footnotesize
+    \begin{tabular}{@{}l>{\ttfamily}r>{\ttfamily}r@{}}
+      \toprule
+      \textbf{Variant} & \normalfont\textbf{PSNR} & \normalfont\textbf{LPIPS} \\
+      \midrule
+      w/o Cross-Frame Attn & 24.9 & 0.198 \\
+      w/o SE(3) Rigid Prior & 26.1 & 0.171 \\
+      \HL{Full OmniField-4D} & \HL{27.8} & \HL{0.142} \\
+      \bottomrule
+    \end{tabular}
+
+    \vspace{8pt}
+    {\footnotesize
+      \bauhausdot{BauBlue}\textbf{Feed-Forward 4D:} eliminates 30-min per-scene optimization.\\[3pt]
+      \bauhausdot{BauYellow}\textbf{Rigid SE(3) Prior:} prevents ghosting under large baselines.\\[3pt]
+      \bauhausdot{BauRed}\textbf{Open Weights:} \texttt{omnifield4d.github.io}
+    }
+  \end{columns}
+\end{frame}
+
+% --- References ---
+\begin{frame}{References}
+  \begin{thebibliography}{9}
+    \small
+    \bibitem{ref1} K.\ Park et al., ``HyperNeRF: A Higher-Dimensional Representation for Topologically Varying Neural Radiance Fields,'' \textit{SIGGRAPH Asia}, 2021.
+    \bibitem{ref2} G.\ Wu et al., ``4D Gaussian Splatting for Real-Time Dynamic Scene Rendering,'' \textit{CVPR}, 2024.
+  \end{thebibliography}
+\end{frame}
+
+% --- Thank You ---
+\begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[BauBlue] (current page.north west) rectangle ([xshift=4.2cm]current page.south west);
+    \fill[BauYellow] ([xshift=4.2cm]current page.north west) rectangle ([xshift=4.6cm]current page.south west);
+  \end{tikzpicture}
+  \hspace*{4.4cm}\begin{minipage}{9.2cm}
+    \vspace*{2.2cm}
+    {\ttfamily\bfseries\scriptsize\color{BauRed}\insertbauhausvenue}\par\vspace{6pt}
+    {\fontsize{28}{32}\selectfont\bfseries Thank You!}\par\vspace{6pt}
+    {\normalsize\color{BauCharcoal!80}Questions, Code \& Real-Time 4D Demos}\par\vspace{12pt}
+    {\ttfamily\bfseries\small\color{BauBlue}\insertbauhausurl}
+  \end{minipage}
+\end{frame}
+
+% ============================================================
+% BACKUP SLIDES
+% ============================================================
+\appendix
+
+\begin{frame}{Backup Slides}
+  \begin{center}
+    \bauhausbanner[BauYellow]{Supplementary Training Details}{ViT-L Backbone}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: Training Hyperparameters}
+  \vspace{4pt}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Setting} & \textbf{Value} \\
+    \midrule
+    Backbone & ViT-Large (24 layers, patch size 14) \\
+    Gaussians per Scene & 120K canonical + SE(3) field \\
+    Training Compute & 8$\times$ H100 (48 hours, BF16) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\end{document}

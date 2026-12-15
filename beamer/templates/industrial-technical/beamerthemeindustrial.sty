@@ -1,0 +1,273 @@
+% ============================================================
+%  beamerthemeindustrial.sty
+%  Industrial Technical Spec-Sheet Beamer theme (ICML / MLSys / OSDI Oral).
+%  4-corner registration crosshairs (+), Blueprint Light canvas, crisp 0.7pt
+%  graphite borders, Signal Blue & Precision Amber engineering accents.
+%  Requires XeLaTeX or LuaLaTeX (fontspec).
+%  Usage: \usetheme{industrial}
+% ============================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeindustrial}[2026/12/15 v1.0 Industrial Technical Beamer theme]
+
+\RequirePackage{iftex}
+\ifTUTeX\else
+  \PackageError{beamerthemeindustrial}
+    {This theme requires XeLaTeX or LuaLaTeX}
+    {Compile with xelatex instead of pdflatex.}
+\fi
+
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+
+% ---------- Typography ----------
+\IfFontExistsTF{Inter}{%
+  \setsansfont{Inter}[
+    UprightFont = * Regular,
+    BoldFont = * Bold,
+    ItalicFont = * Italic,
+    BoldItalicFont = * Bold Italic,
+    Scale = 0.94
+  ]
+}{%
+  \IfFontExistsTF{Lato}{\setsansfont{Lato}[Scale=0.98]}{}%
+}
+\IfFontExistsTF{IBM Plex Mono}{%
+  \setmonofont{IBM Plex Mono}[Scale=0.86]
+}{%
+  \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.84]}{}%
+}
+\usefonttheme{professionalfonts}
+
+% ---------- Industrial Technical Palette ----------
+\definecolor{TechBg}{HTML}{F1F3F6}
+\definecolor{TechInk}{HTML}{12151C}
+\definecolor{TechGrid}{HTML}{CFD6E0}
+\definecolor{TechBlue}{HTML}{0057FF}
+\definecolor{TechAmber}{HTML}{D97706}
+
+% Skill-standard semantic aliases
+\colorlet{positive}{TechBlue}
+\colorlet{negative}{TechAmber}
+\colorlet{emphasis}{TechBlue}
+\definecolor{neutral}{gray}{0.45}
+\colorlet{cbPurple}{TechBlue}
+
+\newcommand{\pos}[1]{\textcolor{TechBlue}{\textbf{#1}}}
+\newcommand{\con}[1]{\textcolor{TechAmber}{\textbf{#1}}}
+\newcommand{\HL}[1]{\textcolor{TechBlue}{\textbf{#1}}}
+\providecommand{\eqboxrow}[1]{\tcbset{equal height group=#1}}
+
+% ---------- Metadata Helpers ----------
+\def\tech@doc{ICML 2026 // ORAL // DOC-ID: QF-2026-04}
+\def\tech@topic{SYSTEMS FOR ML \& QUANTIZATION}
+\def\tech@rev{REV 1.0}
+\def\tech@hw{NVIDIA H100 / B200}
+\newcommand{\techdoc}[1]{\def\tech@doc{#1}}
+\newcommand{\techtopic}[1]{\def\tech@topic{#1}}
+\newcommand{\techrev}[1]{\def\tech@rev{#1}}
+\newcommand{\techhw}[1]{\def\tech@hw{#1}}
+
+\providecommand{\twod}[1]{\ifnum#1<10 0\fi\number#1}
+
+% ---------- 4-Corner Registration Crosshairs ----------
+\newcommand{\crosshairs}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \foreach \p in {%
+      ([xshift=0.38cm,yshift=-0.38cm]current page.north west),%
+      ([xshift=-0.38cm,yshift=-0.38cm]current page.north east),%
+      ([xshift=0.38cm,yshift=0.38cm]current page.south west),%
+      ([xshift=-0.38cm,yshift=0.38cm]current page.south east)%
+    }{%
+      \draw[TechInk, line width=0.55pt] \p ++(-0.14,0) -- ++(0.28,0);
+      \draw[TechInk, line width=0.55pt] \p ++(0,-0.14) -- ++(0,0.28);
+    }%
+  \end{tikzpicture}%
+}
+
+% ---------- Base Beamer Setup ----------
+\setbeamersize{text margin left=9mm, text margin right=9mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=TechBg}
+\setbeamercolor{normal text}{fg=TechInk}
+\setbeamercolor{structure}{fg=TechBlue}
+\setbeamercolor{frametitle}{fg=TechInk, bg=TechBg}
+\setbeamercolor{itemize item}{fg=TechBlue}
+\setbeamercolor{itemize subitem}{fg=TechAmber}
+\setbeamercolor{enumerate item}{fg=TechBlue}
+
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tikz\fill[TechBlue] (0,0) rectangle (3.5pt,3.5pt);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.2ex}{\tikz\fill[TechAmber] (0,0) rectangle (3.5pt,1.2pt);}}
+
+% Automatically draw registration crosshairs on every slide background
+\setbeamertemplate{background canvas}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[TechBg] (current page.south west) rectangle (current page.north east);
+    \foreach \p in {%
+      ([xshift=0.38cm,yshift=-0.38cm]current page.north west),%
+      ([xshift=-0.38cm,yshift=-0.38cm]current page.north east),%
+      ([xshift=0.38cm,yshift=0.38cm]current page.south west),%
+      ([xshift=-0.38cm,yshift=0.38cm]current page.south east)%
+    }{%
+      \draw[TechInk, line width=0.55pt] \p ++(-0.14,0) -- ++(0.28,0);
+      \draw[TechInk, line width=0.55pt] \p ++(0,-0.14) -- ++(0,0.28);
+    }%
+  \end{tikzpicture}%
+}
+
+% ---------- Spec-Sheet Title Page ----------
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % Top metadata bar
+    \node[anchor=west, text=TechBlue, font=\ttfamily\bfseries\scriptsize]
+      at ([xshift=0.9cm,yshift=-0.85cm]current page.north west) {\tech@doc};
+    \node[anchor=center, text=TechInk!70, font=\ttfamily\scriptsize]
+      at ([yshift=-0.85cm]current page.north) {\tech@topic};
+    \node[anchor=east, text=TechInk, font=\ttfamily\bfseries\scriptsize]
+      at ([xshift=-0.9cm,yshift=-0.85cm]current page.north east) {\tech@rev};
+    \draw[TechInk, line width=0.7pt]
+      ([xshift=0.9cm,yshift=-1.15cm]current page.north west) -- ([xshift=-0.9cm,yshift=-1.15cm]current page.north east);
+
+    % Left: Title
+    \node[anchor=west, text=TechInk!55, font=\ttfamily\scriptsize]
+      at ([xshift=0.9cm,yshift=-2.35cm]current page.north west) {SPECIFICATION SHEET // HARDWARE-AWARE ML};
+    \node[anchor=north west, text width=9.6cm, font=\bfseries\fontsize{21}{25}\selectfont, text=TechInk]
+      at ([xshift=0.9cm,yshift=-2.7cm]current page.north west) {\inserttitle};
+
+    % Right: Technical Wireframe Schematic Card
+    \filldraw[fill=white, draw=TechInk, line width=0.7pt]
+      ([xshift=-5.1cm,yshift=-2.15cm]current page.north east) rectangle ([xshift=-0.9cm,yshift=-6.25cm]current page.north east);
+    \node[anchor=north west, text=TechBlue, font=\ttfamily\bfseries\scriptsize]
+      at ([xshift=-4.9cm,yshift=-2.32cm]current page.north east) {SCHEMATIC // E2M1 GRID};
+    \begin{scope}[shift={([xshift=-3.0cm,yshift=-4.45cm]current page.north east)}]
+      \draw[TechInk, line width=0.7pt] (-1.7,0) -- (1.7,0);
+      \draw[TechInk, line width=0.7pt] (0,-1.2) -- (0,1.2);
+      \draw[TechBlue, line width=1pt] (-1.45,0.25) rectangle (-0.3,1.05);
+      \draw[TechBlue, dashed, line width=0.6pt] (-0.875,0.25) -- (-0.875,1.05);
+      \draw[TechBlue, dashed, line width=0.6pt] (-1.45,0.65) -- (-0.3,0.65);
+      \draw[TechAmber, line width=1.4pt] (0.2,-0.9) -| (0.55,-0.5) -| (0.95,0) -| (1.35,0.55) -- (1.65,0.55);
+      \fill[TechAmber] (0.95,0) circle (2.2pt);
+    \end{scope}
+
+    % Bottom Structured Author / Affiliation / Target Hardware Bar
+    \filldraw[fill=white, draw=TechInk, line width=0.7pt]
+      ([xshift=0.9cm,yshift=0.8cm]current page.south west) rectangle ([xshift=-0.9cm,yshift=2.1cm]current page.south east);
+    \filldraw[fill=TechBlue, draw=TechInk, line width=0.7pt]
+      ([xshift=-4.6cm,yshift=0.8cm]current page.south east) rectangle ([xshift=-0.9cm,yshift=2.1cm]current page.south east);
+    \draw[TechInk, line width=0.7pt]
+      ([xshift=6.6cm,yshift=0.8cm]current page.south west) -- ([xshift=6.6cm,yshift=2.1cm]current page.south west);
+
+    \node[anchor=north west, text=TechInk!50, font=\ttfamily\scriptsize]
+      at ([xshift=1.1cm,yshift=1.95cm]current page.south west) {AUTHORS};
+    \node[anchor=south west, text=TechInk, font=\bfseries\small]
+      at ([xshift=1.1cm,yshift=0.95cm]current page.south west) {\insertauthor};
+
+    \node[anchor=north west, text=TechInk!50, font=\ttfamily\scriptsize]
+      at ([xshift=6.8cm,yshift=1.95cm]current page.south west) {AFFILIATIONS};
+    \node[anchor=south west, text=TechInk, font=\footnotesize]
+      at ([xshift=6.8cm,yshift=0.95cm]current page.south west) {\insertinstitute};
+
+    \node[anchor=north west, text=white!80, font=\ttfamily\scriptsize]
+      at ([xshift=-4.4cm,yshift=1.95cm]current page.south east) {TARGET HARDWARE};
+    \node[anchor=south west, text=white, font=\ttfamily\bfseries\scriptsize]
+      at ([xshift=-4.4cm,yshift=0.98cm]current page.south east) {\tech@hw};
+  \end{tikzpicture}%
+}
+
+% ---------- Spec-Sheet Frametitle ----------
+\setbeamertemplate{frametitle}{%
+  \vspace{0.34cm}
+  \begin{beamercolorbox}[wd=\textwidth, sep=0pt]{frametitle}
+    {\ttfamily\bfseries\small\color{TechBlue}SEC \twod{\insertframenumber} //}\hspace{6pt}%
+    \usebeamerfont{frametitle}\insertframetitle
+    \hfill
+    {\ttfamily\bfseries\scriptsize\color{TechInk!65}\insertshorttitle}
+  \end{beamercolorbox}
+  \vspace{3pt}
+  {\color{TechInk}\hrule height 0.7pt}
+  \vspace{3pt}
+}
+
+% ---------- Footer ----------
+\setbeamertemplate{footline}{%
+  \ifnum\insertframenumber>1
+    \hspace{9mm}{\color{TechGrid}\rule{\dimexpr\paperwidth-18mm\relax}{0.6pt}}\par
+    \begin{beamercolorbox}[wd=\paperwidth, ht=2.5ex, dp=1.4ex, leftskip=9mm, rightskip=9mm]{footline}
+      {\ttfamily\color{TechInk!65}\tech@doc}%
+      \hfill%
+      {\ttfamily\bfseries\color{TechBlue}[\,\twod{\insertframenumber}\,/\,\twod{\inserttotalframenumber}\,]}
+    \end{beamercolorbox}
+  \fi
+}
+
+% ---------- Section Divider ----------
+\AtBeginSection[]{
+  \begin{frame}[plain,noframenumbering]
+    \vfill
+    {\ttfamily\bfseries\scriptsize\color{TechBlue}SECTION \twod{\thesection} // SPECIFICATION}\par\vspace{6pt}
+    {\fontsize{24}{28}\selectfont\bfseries\color{TechInk}\insertsectionhead}\par\vspace{8pt}
+    {\color{TechBlue}\rule{3.2cm}{1.6pt}}
+    \vfill
+  \end{frame}
+}
+
+% ---------- Crisp Spec-Sheet Cards (0px radius, uniform 0.7pt border) ----------
+\tcbset{
+  techcard/.style={
+    enhanced, sharp corners, boxrule=0.7pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    toptitle=3.5pt, bottomtitle=3pt,
+    fonttitle=\ttfamily\bfseries\scriptsize,
+    titlerule=0.6pt,
+    before skip=5pt, after skip=5pt
+  }
+}
+
+\setbeamertemplate{block begin}{%
+  \begin{tcolorbox}[techcard, colback=white, colframe=TechInk,
+                    colbacktitle=TechBg, coltitle=TechBlue,
+                    titlerule style={TechInk}, title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block end}{\end{tcolorbox}}
+
+\setbeamertemplate{block alerted begin}{%
+  \begin{tcolorbox}[techcard, colback=white, colframe=TechAmber,
+                    colbacktitle=TechAmber!12, coltitle=TechAmber!90!black,
+                    titlerule style={TechAmber}, title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block alerted end}{\end{tcolorbox}}
+
+\setbeamertemplate{block example begin}{%
+  \begin{tcolorbox}[techcard, colback=TechInk, coltext=white, colframe=TechInk,
+                    colbacktitle=TechInk, coltitle=TechAmber,
+                    titlerule style={TechInk!60!white}, title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block example end}{\end{tcolorbox}}
+
+% ---------- Custom Components ----------
+% \begin{specbox}{Title} ... \end{specbox}
+\newtcolorbox{specbox}[1]{
+  techcard, colback=white, colframe=TechInk,
+  colbacktitle=white, coltitle=TechBlue,
+  titlerule style={TechGrid}, title={\MakeUppercase{#1}}
+}
+
+% \techtag[bgColor]{text}: uniform-height technical tag
+\newcommand{\techtag}[2][TechBlue]{%
+  \begin{tikzpicture}[baseline=(T.base)]
+    \node[fill=#1, text=white, inner xsep=5.5pt, inner ysep=2pt,
+          text height=1.5ex, text depth=0.35ex,
+          font=\ttfamily\bfseries\scriptsize] (T) {#2};
+  \end{tikzpicture}%
+}
+
+\mode<all>
+\endinput

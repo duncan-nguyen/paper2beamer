@@ -21,6 +21,10 @@ python3 scripts/init_deck.py <template-id> path/to/slides.tex
 - `clean-serif` — `templates/clean-serif/template.tex` (serif typography matched to math, understated indigo rules, numbered AMS theorems).
 - `terminal` — `templates/terminal/template.tex` + `beamerthemeterminal.sty` (retro monospaced B&W terminal style, `tbox`/`pbox`/`ibox`, `\terminalscreen`).
 - `neobrutal-lab` — `templates/neobrutal-lab/template.tex` + `beamerthemeneobrutallab.sty` (vibrant Neo-Brutalist pop style, `popcard`, `\sticker`, `\hlmark`).
+- `neo-swiss` — `templates/neo-swiss/template.tex` + `beamerthemeneoswiss.sty` (Swiss editorial hairline grid, Vermilion accent, ICLR/ICML Orals).
+- `risograph-zine` — `templates/risograph-zine/template.tex` + `beamerthemerisograph.sty` (Riso Cream, hard offset shadows, Cobalt+Orange overprint, NeurIPS Spotlights).
+- `bauhaus-colorblock` — `templates/bauhaus-colorblock/template.tex` + `beamerthemebauhaus.sty` (full-bleed primary color-blocking, CVPR Highlights).
+- `industrial-technical` — `templates/industrial-technical/template.tex` + `beamerthemeindustrial.sty` (4-corner `+` crosshairs, spec-sheet cards, ICML/MLSys/ICSE).
 - `classic-madrid` — `templates/classic-madrid/template.tex` (traditional Beamer `Madrid` preset).
 
 Minimal fallback preamble if creating inline:

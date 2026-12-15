@@ -1,0 +1,217 @@
+% ============================================================
+%  beamerthemebauhaus.sty
+%  Bauhaus Color-Block Beamer theme (CVPR / ICCV / ECCV Highlight style).
+%  Architectural full-bleed color-blocking with functional primary coding:
+%  Ultramarine Blue = Geometry, Signal Yellow = Dynamics, Vermilion = Ours.
+%  Requires XeLaTeX or LuaLaTeX (fontspec).
+%  Usage: \usetheme{bauhaus}
+% ============================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemebauhaus}[2026/12/15 v1.0 Bauhaus Color-Block Beamer theme]
+
+\RequirePackage{iftex}
+\ifTUTeX\else
+  \PackageError{beamerthemebauhaus}
+    {This theme requires XeLaTeX or LuaLaTeX}
+    {Compile with xelatex instead of pdflatex.}
+\fi
+
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+
+% ---------- Typography ----------
+\IfFontExistsTF{Space Grotesk}{%
+  \setsansfont{Space Grotesk}[Scale=0.95]
+}{%
+  \IfFontExistsTF{Inter}{%
+    \setsansfont{Inter}[
+      UprightFont = * Regular,
+      BoldFont = * Bold,
+      ItalicFont = * Italic,
+      BoldItalicFont = * Bold Italic,
+      Scale = 0.94
+    ]
+  }{\IfFontExistsTF{Lato}{\setsansfont{Lato}[Scale=0.98]}{}}%
+}
+\IfFontExistsTF{IBM Plex Mono}{%
+  \setmonofont{IBM Plex Mono}[Scale=0.86]
+}{%
+  \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.84]}{}%
+}
+\usefonttheme{professionalfonts}
+
+% ---------- Bauhaus Color-Block Palette ----------
+\definecolor{WarmBone}{HTML}{F4F0E8}
+\definecolor{BauBlue}{HTML}{183A9E}
+\definecolor{BauYellow}{HTML}{F2BE00}
+\definecolor{BauRed}{HTML}{D6341E}
+\definecolor{BauCharcoal}{HTML}{161618}
+
+% Skill-standard semantic aliases
+\colorlet{positive}{BauBlue}
+\colorlet{negative}{BauRed}
+\colorlet{emphasis}{BauRed}
+\definecolor{neutral}{gray}{0.45}
+\colorlet{cbPurple}{BauBlue}
+
+\newcommand{\pos}[1]{\textcolor{BauBlue}{\textbf{#1}}}
+\newcommand{\con}[1]{\textcolor{BauRed}{\textbf{#1}}}
+\newcommand{\HL}[1]{\textcolor{BauRed}{\textbf{#1}}}
+\providecommand{\eqboxrow}[1]{\tcbset{equal height group=#1}}
+
+% ---------- Metadata Helpers ----------
+\def\bau@venue{CVPR 2026 $\cdot$ HIGHLIGHT}
+\def\bau@topic{3D VISION \& NEURAL RENDERING}
+\def\bau@kicker{FEED-FORWARD 4D RECONSTRUCTION $\cdot$ 43 FPS}
+\def\bau@url{OMNIFIELD4D.GITHUB.IO}
+\newcommand{\bauhausvenue}[1]{\def\bau@venue{#1}}
+\newcommand{\bauhaustopic}[1]{\def\bau@topic{#1}}
+\newcommand{\bauhauskicker}[1]{\def\bau@kicker{#1}}
+\newcommand{\bauhausurl}[1]{\def\bau@url{#1}}
+\newcommand{\insertbauhausvenue}{\bau@venue}
+\newcommand{\insertbauhausurl}{\bau@url}
+
+\providecommand{\twod}[1]{\ifnum#1<10 0\fi\number#1}
+
+% ---------- Base Beamer Setup ----------
+\setbeamersize{text margin left=8mm, text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=WarmBone}
+\setbeamercolor{normal text}{fg=BauCharcoal}
+\setbeamercolor{structure}{fg=BauBlue}
+\setbeamercolor{frametitle}{fg=BauYellow, bg=BauCharcoal}
+\setbeamercolor{itemize item}{fg=BauBlue}
+\setbeamercolor{itemize subitem}{fg=BauRed}
+\setbeamercolor{enumerate item}{fg=BauBlue}
+
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tikz\fill[BauBlue] (0,0) rectangle (4.5pt,4.5pt);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.2ex}{\tikz\fill[BauRed] (0,0) rectangle (3.5pt,1.5pt);}}
+
+% ---------- Bauhaus Architectural Split Title Page ----------
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % Left 38% Ultramarine Blue Column
+    \fill[BauBlue] (current page.north west) rectangle ([xshift=6.08cm]current page.south west);
+    % Signal Yellow Venue Block
+    \fill[BauYellow] ([xshift=0.8cm,yshift=-1.45cm]current page.north west) rectangle ([xshift=5.2cm,yshift=-0.75cm]current page.north west);
+    \node[font=\ttfamily\bfseries\scriptsize, text=BauCharcoal]
+      at ([xshift=3.0cm,yshift=-1.1cm]current page.north west) {\bau@venue};
+
+    % Bauhaus Geometric Composition (Square + Circle + Triangle)
+    \fill[BauCharcoal] ([xshift=0.85cm,yshift=-2.35cm]current page.north west) rectangle ([xshift=1.8cm,yshift=-3.3cm]current page.north west);
+    \fill[BauYellow] ([xshift=2.6cm,yshift=-5.1cm]current page.north west) circle (1.55cm);
+    \fill[BauRed] ([xshift=2.6cm,yshift=-2.45cm]current page.north west) -- ([xshift=5.15cm,yshift=-6.85cm]current page.north west) -- ([xshift=2.6cm,yshift=-6.85cm]current page.north west) -- cycle;
+
+    \node[anchor=west, font=\ttfamily\scriptsize, text=WarmBone!85]
+      at ([xshift=0.8cm,yshift=0.85cm]current page.south west) {\bau@topic};
+
+    % Right 62% Warm Bone Title Canvas
+    \node[anchor=west, font=\ttfamily\bfseries\scriptsize, text=BauBlue]
+      at ([xshift=6.85cm,yshift=-1.1cm]current page.north west) {\bau@kicker};
+    \node[anchor=west, text width=8.4cm, font=\bfseries\fontsize{22}{26}\selectfont, text=BauCharcoal]
+      at ([xshift=6.85cm,yshift=-4.35cm]current page.north west) {\inserttitle};
+    \draw[BauCharcoal, line width=1.4pt]
+      ([xshift=6.85cm,yshift=2.0cm]current page.south west) -- ([xshift=-0.8cm,yshift=2.0cm]current page.south east);
+    \node[anchor=west, font=\bfseries\small, text=BauCharcoal]
+      at ([xshift=6.85cm,yshift=1.35cm]current page.south west) {\insertauthor};
+    \node[anchor=west, font=\footnotesize, text=BauCharcoal!75]
+      at ([xshift=6.85cm,yshift=0.82cm]current page.south west) {\insertinstitute};
+    \node[anchor=east, font=\ttfamily\bfseries\scriptsize, text=BauRed]
+      at ([xshift=-0.8cm,yshift=0.82cm]current page.south east) {\bau@url};
+  \end{tikzpicture}%
+}
+
+% ---------- Full-Bleed Matte Charcoal Frametitle Band ----------
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth, ht=3.6ex, dp=1.6ex, leftskip=8mm, rightskip=8mm]{frametitle}
+    {\ttfamily\bfseries\small\color{BauYellow}\twod{\insertframenumber}\ /}\hspace{6pt}%
+    \usebeamerfont{frametitle}\insertframetitle
+    \hfill
+    {\ttfamily\scriptsize\color{WarmBone}\insertshorttitle}
+  \end{beamercolorbox}%
+  \vspace{4pt}
+}
+
+% ---------- Footer ----------
+\setbeamertemplate{footline}{%
+  \ifnum\insertframenumber>1
+    \hspace{8mm}{\color{BauCharcoal}\rule{\dimexpr\paperwidth-16mm\relax}{0.6pt}}\par
+    \begin{beamercolorbox}[wd=\paperwidth, ht=2.5ex, dp=1.4ex, leftskip=8mm, rightskip=8mm]{footline}
+      {\ttfamily\bfseries\color{BauBlue}\bau@venue}%
+      \hfill%
+      {\ttfamily\bfseries\color{BauCharcoal}\twod{\insertframenumber}\,/\,\twod{\inserttotalframenumber}}
+    \end{beamercolorbox}
+  \fi
+}
+
+% ---------- Section Divider ----------
+\AtBeginSection[]{
+  \begin{frame}[plain,noframenumbering]
+    \begin{tikzpicture}[remember picture, overlay]
+      \fill[BauCharcoal] (current page.north west) rectangle ([xshift=4.2cm]current page.south west);
+      \fill[BauYellow] ([xshift=4.2cm]current page.north west) rectangle ([xshift=4.55cm]current page.south west);
+      \node[font=\ttfamily\bfseries\fontsize{42}{44}\selectfont, text=BauYellow]
+        at ([xshift=2.1cm,yshift=-4.5cm]current page.north west) {\twod{\thesection}};
+      \node[anchor=west, text width=9.8cm, font=\bfseries\fontsize{24}{28}\selectfont, text=BauCharcoal]
+        at ([xshift=5.3cm,yshift=-4.5cm]current page.north west) {\insertsectionhead};
+    \end{tikzpicture}
+  \end{frame}
+}
+
+% ---------- Color-Blocked Flat Cards (0px radius, uniform borders) ----------
+\tcbset{
+  baucard/.style={
+    enhanced, sharp corners, boxrule=1pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    toptitle=3.5pt, bottomtitle=3pt,
+    fonttitle=\ttfamily\bfseries\scriptsize,
+    titlerule=0.8pt,
+    before skip=5pt, after skip=5pt
+  }
+}
+
+\setbeamertemplate{block begin}{%
+  \begin{tcolorbox}[baucard, colback=BauBlue!8, colframe=BauBlue,
+                    colbacktitle=BauBlue, coltitle=white,
+                    titlerule style={BauBlue}, title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block end}{\end{tcolorbox}}
+
+\setbeamertemplate{block alerted begin}{%
+  \begin{tcolorbox}[baucard, colback=BauRed!8, colframe=BauRed,
+                    colbacktitle=BauRed, coltitle=white,
+                    titlerule style={BauRed}, title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block alerted end}{\end{tcolorbox}}
+
+\setbeamertemplate{block example begin}{%
+  \begin{tcolorbox}[baucard, colback=BauYellow!22, colframe=BauCharcoal,
+                    colbacktitle=BauYellow, coltitle=BauCharcoal,
+                    titlerule style={BauCharcoal}, title={\MakeUppercase{\insertblocktitle}}]
+}
+\setbeamertemplate{block example end}{\end{tcolorbox}}
+
+% ---------- Signature Components ----------
+% \bauhausbanner[bgColor]{Left Text}{Right Metric}
+\newcommand{\bauhausbanner}[3][BauYellow]{%
+  \begin{tcolorbox}[enhanced, sharp corners, boxrule=0pt, colback=#1,
+    left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=5pt, after skip=3pt]
+    {\small\bfseries\color{BauCharcoal}#2}\hfill{\ttfamily\bfseries\normalsize\color{BauCharcoal}#3}
+  \end{tcolorbox}%
+}
+
+% \bauhausdot{Color}: sharp geometric square bullet
+\newcommand{\bauhausdot}[1]{\raisebox{0.1ex}{\tikz\fill[#1] (0,0) rectangle (6pt,6pt);}\hspace{5pt}}
+
+\mode<all>
+\endinput

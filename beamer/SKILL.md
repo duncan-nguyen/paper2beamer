@@ -23,7 +23,7 @@ Universal skill for academic Beamer presentations. Full lifecycle:
 > - `tikz` → [references/tikz-standards.md](./references/tikz-standards.md)
 > - `review`, `audit`, `pedagogy`, `excellence`, `devils-advocate`, `visual-check`, `validate`, `extract-figures` → [references/review-actions.md](./references/review-actions.md)
 > - Automated scripts → [scripts/init_deck.py](./scripts/init_deck.py) (scaffold from template) & [scripts/validate.py](./scripts/validate.py) (validate `.tex`/`.log`/PDF)
-> - Visual templates → [templates/index.json](./templates/index.json) & [templates/README.md](./templates/README.md) (`modern-minimal`, `moloch-academic`, `clean-serif`, `terminal`, `neobrutal-lab`, `classic-madrid`)
+> - Visual templates → [templates/index.json](./templates/index.json) & [templates/README.md](./templates/README.md) (`modern-minimal`, `moloch-academic`, `clean-serif`, `terminal`, `neobrutal-lab`, `neo-swiss`, `risograph-zine`, `bauhaus-colorblock`, `industrial-technical`, `classic-madrid`)
 
 ---
 
@@ -41,7 +41,11 @@ python3 scripts/init_deck.py <template-id> path/to/slides.tex
 | **`moloch-academic`** | [templates/moloch-academic/](./templates/moloch-academic/template.tex) | Modern Moloch/Metropolis dark-slate header, balanced pastel cards, frametitle progress bar, `[standout]` pivot slides (seminars & defenses) |
 | **`clean-serif`** | [templates/clean-serif/](./templates/clean-serif/template.tex) | Academic serif matched to math, understated indigo rules, numbered AMS theorems (pure math & theory lectures) |
 | **`terminal`** | [templates/terminal/](./templates/terminal/template.tex) | Retro monospaced B&W window style (`beamerthemeterminal.sty` auto-copied by `init_deck.py`), `tbox`/`pbox`/`ibox`, `\terminalscreen` (systems / security / CLI talks) |
-| **`neobrutal-lab`** | [templates/neobrutal-lab/](./templates/neobrutal-lab/template.tex) | Vibrant Neo-Brutalist pop style (`beamerthemeneobrutallab.sty` auto-copied by `init_deck.py`), `popcard`, `\sticker`, `\hlmark` (energetic Math/AI/ML lectures & conference talks) |
+| **`neobrutal-lab`** | [templates/neobrutal-lab/](./templates/neobrutal-lab/template.tex) | Vibrant Neo-Brutalist pop style (`beamerthemeneobrutallab.sty`), `popcard`, `\sticker`, `\hlmark` (energetic Math/AI/ML lectures & conference talks) |
+| **`neo-swiss`** | [templates/neo-swiss/](./templates/neo-swiss/template.tex) | Strict Swiss editorial hairline grid (`beamerthemeneoswiss.sty`), Vermilion Red accent for active paths & Ours (ICLR / ICML / ACL Orals) |
+| **`risograph-zine`** | [templates/risograph-zine/](./templates/risograph-zine/template.tex) | Risograph print-studio style (`beamerthemerisograph.sty`), Riso Cream, hard offset shadows, Cobalt + Orange overprint (NeurIPS / ICML Spotlights) |
+| **`bauhaus-colorblock`** | [templates/bauhaus-colorblock/](./templates/bauhaus-colorblock/template.tex) | Architectural full-bleed color-blocking (`beamerthemebauhaus.sty`), Ultramarine / Yellow / Vermilion functional coding (CVPR / ICCV Highlights) |
+| **`industrial-technical`** | [templates/industrial-technical/](./templates/industrial-technical/template.tex) | Engineering spec-sheet (`beamerthemeindustrial.sty`), 4-corner `+` crosshairs, `specbox`, Signal Blue & Amber (ICML / MLSys / ICSE Orals) |
 | **`classic-madrid`** | [templates/classic-madrid/](./templates/classic-madrid/template.tex) | Traditional Beamer `Madrid` theme (minimal dependencies / classic university talks) |
 
 Minimal fallback preamble if creating inline without running `init_deck.py`:
