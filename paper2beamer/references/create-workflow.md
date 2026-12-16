@@ -29,17 +29,7 @@ Conduct a **content-driven interview** (via `AskUserQuestion` / interactive prom
 **Minimum required questions** (always ask):
 1. **Duration**: How long is the presentation?
 2. **Audience level**: Who are the listeners?
-3. **Visual template** (unless user already supplied a custom template): offer the bundled presets from `templates/index.json` (scaffolded via `python3 scripts/init_deck.py <id> <output.tex>`):
-   - `modern-minimal` *(default)* — flat conference style with uniform thin-bordered high-contrast cards and progress bar
-   - `moloch-academic` — modern Moloch/Metropolis seminar & defense style with `[standout]` slides
-   - `clean-serif` — understated serif style for math/theory lectures
-   - `terminal` — retro monospaced black-and-white style (`beamerthemeterminal.sty` auto-copied) for systems, security, or developer talks
-   - `neobrutal-lab` — vibrant Neo-Brutalist pop style (`beamerthemeneobrutallab.sty`) for energetic Math/AI/ML lectures & conference talks
-   - `neo-swiss` — strict Swiss editorial hairline grid (`beamerthemeneoswiss.sty`) for ICLR/ICML/ACL Orals
-   - `risograph-zine` — independent Risograph print-studio style (`beamerthemerisograph.sty`) for NeurIPS/ICML Spotlights
-   - `bauhaus-colorblock` — architectural full-bleed color-blocking (`beamerthemebauhaus.sty`) for CVPR/ICCV Highlights
-   - `industrial-technical` — engineering spec-sheet with 4-corner `+` crosshairs (`beamerthemeindustrial.sty`) for ICML/MLSys/ICSE Orals
-   - `classic-madrid` — traditional Beamer Madrid style
+3. **Visual template** (unless user already supplied a custom template): read [templates/index.json](../templates/index.json) (or run `python3 scripts/init_deck.py --list`) and offer 3–4 presets matching the venue/topic (`neo-swiss` is default; full list: `neo-swiss`, `modern-minimal`, `moloch-academic`, `clean-serif`, `terminal`, `neobrutal-lab`, `risograph-zine`, `bauhaus-colorblock`, `industrial-technical`). Never suggest classic Beamer themes (`Madrid`, `Warsaw`, `Berlin`, etc.).
 
 **Optional question** (ask when the talk is a journal club, defense, or user seems to want rehearsal support):
 4. **Speaker notes**: Would you like speaker notes in Presenter View? If yes, `\note{}` blocks will be added per frame with telegraphic talking points (key message, transition cue, anticipated questions). Requires `\setbeameroption{show notes on second screen=right}` in preamble.
@@ -194,27 +184,52 @@ Every slide must have a clear **takeaway** — the one thing the audience should
 ### 3d. Batch Workflow
 
 - Initialize the deck from the chosen template first: `python3 scripts/init_deck.py <template-id> path/to/slides.tex` (copies `template.tex` and any companion `.sty` assets without copying preview files).
+- *Fallback only if scaffolding is impossible:* start from a frameless `\documentclass[aspectratio=169,10pt]{beamer}` preamble with `\usetheme{default}`, `\setbeamertemplate{navigation symbols}{}`, `\setbeamertemplate{footline}[frame number]`, packages `amsmath,amssymb,amsthm,booktabs,mathtools,stmaryrd,graphicx,hyperref,tikz` (`arrows.meta,positioning,decorations.pathreplacing`), and semantic colors `\pos{}` (`#0173B2`), `\con{}` (`#DE8F05`), `\HL{}` (`#029E73`), `neutral` (`gray 0.55`).
 - Work in batches of 5–10 slides, following the approved structure.
 - After each batch, **compile** (`xelatex -interaction=nonstopmode`) to catch errors early — fixing 2 issues in a 10-slide batch is far cheaper than fixing 12 issues in a 40-slide deck at Phase 5.
 - After each batch, self-check: notation consistency, density constraints, motivation-before-formalism.
 - Continue to next batch only after current batch compiles cleanly and passes self-check.
 
-### 3e. Table Best Practices
+### 3e. Table Best Practices (Alignment & Typography)
 
-- **Always center tables** — wrap every standalone table in `\begin{center}...\end{center}`. Left-aligned tables look misaligned on slides.
-- **Never place a table immediately after the frame title** — themes like Madrid have a colored title bar whose bottom edge visually merges with `\toprule`, making the table appear embedded in the title. Always insert `\vspace{4pt}` (or introductory text) between the title and the first `\toprule`. The compiler emits **zero warnings** for this — it can only be caught by visual inspection.
-- Always use `booktabs` (`\toprule`, `\midrule`, `\bottomrule`) — never vertical lines (`|`).
-- Column alignment: numbers right-aligned (`r`), text left-aligned (`l`), short labels centered (`c`).
-- Max 6–7 columns, 8–10 rows per slide. More → split across slides following these pagination rules:
+- **Always center standalone tables** — wrap every standalone table in `\begin{center}...\end{center}` (or `\centering` inside `table`). Left-aligned standalone tables look misaligned on slides.
+- **Never place a table immediately after the frame title** — themes with a colored header bar visually merge with `\toprule`, making the table look stuck to the title. Always insert `\vspace{4pt}` (or introductory framing text) between the frame title and `\toprule`. The compiler emits **zero warnings** for this — it must be checked visually.
+- **Booktabs only** — always use `booktabs` (`\toprule`, `\midrule`, `\bottomrule`, `\cmidrule(lr){a-b}`). Never use vertical lines (`|`) or raw `\hline`. Trim outer column padding symmetrically with `@{}` on BOTH edges (`{@{}lrrr@{}}`), never on one edge only.
+- **Strict column alignment discipline** (prevents jagged/drifting columns):
+  - **Text / row labels → left-aligned (`l`)**; multi-line text columns MUST use `>{\raggedright\arraybackslash}p{W}` (requires `\usepackage{array}`) so words never stretch into ugly justified gaps.
+  - **Numbers / metrics / timings → ALWAYS right-aligned (`r`, or `siunitx` `S`)** so digits, decimal points, `%`, `×`, and `±` line up vertically down the column.
+  - **Short uniform tokens ONLY → centered (`c`)** (e.g., `✓`/`✗`, `Yes`/`No`, `O(n)`, single-word badges).
+  - **Never mix `c` and `r` across peer numeric columns** in the same table.
+  - **Match header alignment to column alignment** — avoid overriding a wide `r` column header with `\multicolumn{1}{c}{...}` when it makes the header drift away from the digits; for `siunitx` `S` columns, wrap text headers in `{Header}`.
+  - **Consistent numeric precision & tabular numerals** — format all values in a numeric column with the same decimal places (e.g., `77.4`, `81.9`, not `77` vs. `81.92`) and consistent unit notation (put `%` or `ms` once in the header rather than repeating it inconsistently in cells). For bold best numbers alongside plain numbers, prefer tabular lining numerals (`\ttfamily` or `siunitx` with `detect-weight`) so bolding does not shift column widths.
+- **Uniform font size & typography across the entire table**:
+  - Declare **ONE** font size (`\small` or `\footnotesize`, never `\tiny`) and optional `\setlength{\tabcolsep}{4pt}` / `\renewcommand{\arraystretch}{1.15}` *before* `\begin{tabular}` — applies uniformly to header and every row.
+  - **Never mix different font sizes inside individual cells, rows, or columns** of the same table (e.g., normal header with `\scriptsize` cells, or one shrunken column next to normal columns).
+  - **Avoid `\resizebox{\textwidth}{!}{...}` on tables** — scaling a tabular silently shrinks its actual point size to an arbitrary odd size (e.g., `6.8pt`), breaking typographic consistency with surrounding text and other tables. Fix wide tables in order: (1) shorten verbose headers/units, (2) drop non-essential columns or split across slides, (3) reduce `\tabcolsep` to `3–4pt`, (4) step down uniformly to `\footnotesize`. Use `\resizebox` only if a table still overflows after all four steps, and verify legibility visually.
+- **Size & pagination bounds** — max 6–7 columns, 8–10 data rows per slide. More → split across slides following these rules:
   - Each continuation slide repeats the full header row (`\toprule` + header + `\midrule`).
   - Append " (cont'd)" to the frame title: `\frametitle{Results (cont'd)}`.
   - Split at logical row group boundaries (e.g., between algorithm families, dataset groups) — never mid-group.
   - Last page must have ≥ 3 data rows; if fewer, merge with the previous page.
   - Each page gets its own takeaway line below the table if the subset tells a different story.
-- Use `\resizebox{\textwidth}{!}{...}` only as last resort — prefer reducing columns/rows first.
-- Highlight key cells with `\cellcolor{positive!15}` or `\textbf{}` — draw the eye to the result.
-- For comparison tables: bold the best result in each row/column.
-- Caption below table in `\small`, or use the frame title as the implicit caption.
+- **Highlighting & captions** — highlight key rows/cells with `\cellcolor{positive!15}` or `\textbf{}` (bold the best result in each row/column of comparison tables). Caption below table in `\small`, or use the frame title as the implicit caption.
+
+```latex
+% Good: symmetric @{}, left text + right numeric columns, uniform \small, consistent decimals
+\vspace{4pt}
+\begin{center}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrr@{}}
+  \toprule
+  \textbf{Method} & \textbf{Acc. (\%)} & \textbf{F1 (\%)} & \textbf{Latency (ms)} \\
+  \midrule
+  Baseline A      & 77.4 & 75.1 & 14.2 \\
+  Baseline B      & 79.0 & 77.6 & 11.8 \\
+  \textbf{Ours}   & \textbf{82.3} & \textbf{81.0} & \textbf{9.4} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+```
 
 ### 3f. Algorithm and Code Display
 
@@ -224,101 +239,34 @@ Every slide must have a clear **takeaway** — the one thing the audience should
 - Use consistent naming: variables in math italic (`$x$`), functions in sans-serif or typewriter.
 - For code (not pseudocode): `\ttfamily\small`, syntax highlighting via `listings`. Show only the relevant fragment — never dump an entire source file.
 
+### 3g. Layout Balance & Alignment Grid
+
+Good slides feel intentionally composed along a clean grid rather than randomly dropped onto the canvas. Apply these four balance checks on every multi-component slide:
+
+1. **Margin & grid alignment (`onlytextwidth`)**:
+   - Always pass `onlytextwidth` to Beamer `columns`: `\begin{columns}[T,onlytextwidth]` or `\begin{columns}[c,onlytextwidth]`. Without `onlytextwidth`, Beamer adds extra outer padding so column edges drift out of alignment with the frame title, framing sentence, and full-width boxes above/below.
+   - Keep total column widths in `0.94–0.98\textwidth` (leaving a clean `2–6%` center gutter; never `> 1.0\textwidth`, and avoid `< 0.85\textwidth` which leaves lopsided margins).
+2. **Choose `[T]` vs. `[c]` purposefully**:
+   - Use **`[T,onlytextwidth]`** for **peer text columns** or **side-by-side equal-height cards** (`\eqboxrow{<id>}`) so baselines/top edges align cleanly.
+   - Use **`[c,onlytextwidth]`** when pairing a **tall figure/diagram/table** with a **shorter list or callout** so the shorter side is vertically centered rather than pinned to the top with a glaring empty void underneath.
+3. **Left–right & top–bottom visual weight balance**:
+   - **Horizontal balance**: adjacent columns should occupy comparable vertical height (roughly within ~1.5× of each other). If one column fills 85% of the frame while the other holds only 2 short bullets (<30% height), rebalance by: adjusting the split ratio (`0.55` + `0.42`), moving the takeaway full-width below both columns, adding a complementary equation/diagram, or switching from left–right to top–bottom layout.
+   - **Vertical distribution**: aim for ~60–80% vertical canvas utilization with balanced breathing room top and bottom. Avoid top-heavy slides where all content crowds into the upper half leaving >40% dead whitespace at the bottom, and avoid bottom-crushed slides touching the footline.
+   - **Stacked axis consistency**: when stacking a visual/table above a takeaway box or bullets, align their left/right edges (or center both symmetrically) with consistent vertical gaps (`6–10pt`), rather than pairing a narrow off-center table with a full-width box right beneath it.
+4. **Same-row symmetry**:
+   - Side-by-side cards/boxes MUST match height via `\eqboxrow{<id>}` (tcolorbox `equal height group`); inline stickers/badges/TikZ pipeline nodes on one horizontal row MUST share uniform `text height`/`text depth` or `minimum height`.
+
 ---
 
 ## Phase 4: Figures
 
-- TikZ / `pgfplots` diagrams in Beamer source (single source of truth).
-- Apply `figures4papers`-inspired TikZ & publication figure standards (see [tikz-standards.md](./tikz-standards.md) for full `pubplot` style, `groupplots`, `fillbetween`, and architecture block patterns).
-- Use Python/Matplotlib (exported as vector PDF or 300–600 DPI PNG) when a figure has >500 points, heatmaps, or complex dense subplots.
+→ **Load [tikz-standards.md](./tikz-standards.md)** for full `figures4papers` house style, `pubplot` / `groupplots` / `fillbetween` / CSV / error-bar `pgfplots` presets, AI/ML/DL TikZ patterns, and the Matplotlib `rcParams` export preset.
 
-**Data visualization guidelines (journal figures ≠ slide figures, inspired by `figures4papers`):**
-- **Minimalist spines & frameless legends** — always turn off top and right spines (`axis x line*=bottom, axis y line*=left` in `pgfplots`; `axes.spines.top/right = False` in Matplotlib). Never draw boxes around legends (`draw=none` / `frameon=False`); prefer direct labeling or a dedicated shared legend panel.
-- **Simplify ruthlessly** — remove gridlines unless essential, eliminate redundant x-ticks on categorical bars when the legend/title already names methods, and tighten y-axis limits dynamically (`ymin`/`ymax` around data range) so differences are visible rather than squashed.
-- **Sharp visual encoding & print safety** — give bars crisp black edges (`draw=black` / `edgecolor='black'`), print values directly above bars (`nodes near coords`), and differentiate ablations via stepped opacity or hatching (`patterns`) so figures stay legible in grayscale/print.
-- **Enlarge everything** — readable at 2–3 feet from a laptop (Matplotlib: `font.size=16–24`, `axes.linewidth=2–3`; `pgfplots`: `\small` ticks/labels, `thick` lines, `width`/`height` set explicitly).
-- **One message per figure** — split multi-panel journal figures across multiple slides, or use a wide horizontal 2–3 metric row (`groupplots` / wide aspect ratio `3–4:1`) with one shared legend.
-- **Color-blind safe semantic palette** — anchor blue (`#0F4D92` / `#3775BA`) for Ours, neutral grays (`#CFCECE` / `#767676`) for baselines, warm amber/orange (`#DE8F05`) for contrasts (never red+green binary contrasts). Add line-style differences (`solid`/`dashed`) as redundant encoding.
-- **Progressive disclosure** — for complex figures, build incrementally across separate slides (never `\pause`).
-- **Subfigures** — use `\begin{subfigure}{0.48\textwidth}` (requires `subcaption` package) for side-by-side panels. Max 2 subfigures per slide.
-
-**`pgfplots` for data-driven figures (preferred over manual TikZ for data):**
-
-```latex
-% Bar chart from inline data (figures4papers style: L-spines, black edges, dynamic y, in-place values)
-\begin{tikzpicture}
-\begin{axis}[
-  axis x line*=bottom, axis y line*=left,
-  ybar, bar width=16pt,
-  ylabel={Accuracy (\%)},
-  symbolic x coords={Baseline, Ours, Oracle},
-  xtick=data, ymin=65, ymax=100,
-  enlarge x limits=0.25,
-  nodes near coords, every node near coord/.append style={font=\small\bfseries, above=2pt},
-  tick label style={font=\small}, label style={font=\small\bfseries},
-  width=0.80\textwidth, height=4.6cm
-]
-  \addplot[draw=black, line width=0.8pt, fill=positive]
-    coordinates {(Baseline,72) (Ours,89) (Oracle,95)};
-\end{axis}
-\end{tikzpicture}
-```
-
-```latex
-% Line plot from CSV file (L-spines, frameless legend, thick lines)
-\begin{tikzpicture}
-\begin{axis}[
-  axis x line*=bottom, axis y line*=left,
-  xlabel={Epoch}, ylabel={Loss},
-  legend pos=north east, legend style={draw=none, fill=none, font=\footnotesize},
-  tick label style={font=\small}, label style={font=\small\bfseries},
-  width=0.80\textwidth, height=4.6cm,
-]
-  \addplot[thick, positive] table[x=epoch, y=train_loss, col sep=comma] {data/results.csv};
-  \addplot[thick, dashed, negative] table[x=epoch, y=val_loss, col sep=comma] {data/results.csv};
-  \legend{Train, Validation}
-\end{axis}
-\end{tikzpicture}
-```
-
-```latex
-% Scatter plot with error bars
-\begin{tikzpicture}
-\begin{axis}[
-  axis x line*=bottom, axis y line*=left,
-  xlabel={$x$}, ylabel={$y$},
-  tick label style={font=\small}, label style={font=\small\bfseries},
-  width=0.80\textwidth, height=4.6cm
-]
-  \addplot+[only marks, positive, error bars/.cd, y dir=both, y explicit]
-    coordinates {(1,2)+-(0,0.3) (2,3.5)+-(0,0.5) (3,5.1)+-(0,0.4)};
-\end{axis}
-\end{tikzpicture}
-```
-
-- Always set explicit `width` and `height` to prevent overflow.
-- Use `\addplot table[col sep=comma]{file.csv}` to load data from file — keeps `.tex` clean.
-- For ablation bars, multi-metric `groupplots` with shared legends, and `fillbetween` uncertainty bands, use the `pubplot` preset in [tikz-standards.md](./tikz-standards.md).
-
-**Matplotlib export preset (for heatmaps, dense scatters, or complex multi-panel figures):**
-
-```python
-import matplotlib.pyplot as plt
-
-plt.rcParams.update({
-    "font.family": ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"],
-    "font.size": 16,            # use 24 for large comparison bar panels
-    "axes.spines.right": False,
-    "axes.spines.top": False,
-    "axes.linewidth": 2.5,      # 3 for big bars, 2 for compact subfigures
-    "legend.frameon": False,
-    "svg.fonttype": "none",
-})
-# Export vector PDF (preferred for LaTeX) or high-DPI PNG:
-# fig.tight_layout(pad=2)
-# fig.savefig("figures/fig-results.pdf", bbox_inches="tight")
-# fig.savefig("figures/fig-results.png", dpi=300, bbox_inches="tight")  # 600 for dense bars
-```
+Slide-level rules during Phase 4:
+- **Tool choice:** Native TikZ for architectures/flowcharts/proof geometry; `pgfplots` (with explicit `width`/`height` and external CSVs) for bars/trends/scatters; Python/Matplotlib (vector PDF or 300–600 DPI PNG) for >500 points, dense heatmaps (>8×8), or complex multi-panel grids.
+- **One message per figure:** split dense multi-panel journal figures across slides, or use a wide horizontal 2–3 metric `groupplots` row with one shared legend.
+- **Progressive disclosure:** build complex diagrams incrementally across separate slides (never `\pause`).
+- **Subfigures:** use `\begin{subfigure}{0.48\textwidth}` (`\usepackage{subcaption}`) for side-by-side panels; max 2 subfigures per slide.
 
 ---
 
@@ -341,38 +289,28 @@ After completing the full draft, enter the quality loop:
 - Check: errors, `Overfull \hbox`, `Overfull \vbox`, undefined references/citations, static hard rules.
 - Open PDF for visual inspection.
 
-### 5b. Self-Review
+### 5b. Self-Review & Delivery Checklist
 
-*Structure:*
-- [ ] Slide count matches plan (±2 tolerance)
-- [ ] Logical flow: motivation → background → technique → results → summary
-- [ ] No section has > 4 consecutive formal slides without a worked example or visual break
-- [ ] Transition sentences between major sections
+*Compilation & structure:*
+- [ ] Passes Verification Protocol (`xelatex` exit 0, no `Overfull \hbox > 10pt` or `\vbox > 5pt`, all citations/refs resolve, `scripts/validate.py` clean)
+- [ ] Slide count matches plan (±2 tolerance), logical flow (`motivation → background → technique → results → summary`), transitions between major sections
+- [ ] Every definition has motivation + worked example within 2 slides; no >4 consecutive formal slides without an example or visual break
+- [ ] References slide present (second-to-last, before Thank You) and `\appendix` backup slides included
 
 *Content density:*
-- [ ] No slide has only ≤ 3 short bullets with no math/diagram
-- [ ] Pure text-only slides ≤ 30% of deck
-- [ ] No slide exceeds upper bounds (7 bullets, 2 equations, 5 symbols, 2 boxes)
+- [ ] No sparse slides (≤ 3 short bullets with no math/diagram); pure text-only slides ≤ 30% of deck
+- [ ] Within upper bounds per slide: ≤ 7 bullets, ≤ 2 equations, ≤ 5 new symbols, ≤ 2 colored boxes
 
-*TikZ and visuals:*
-- [ ] No label-label or label-curve overlaps
-- [ ] No content overflowing slide boundary (check BOTH `Overfull \hbox` and `Overfull \vbox`)
-- [ ] **No content overflowing inside colored boxes** (`alertblock`/`exampleblock`/`block` have ~85% effective width; visually verify every box in PDF)
-- [ ] **TikZ diagram fits within remaining slide space** — for mixed slides (text + diagram), verify bounding box height + text height ≤ ~70mm
-- [ ] **All marked points lie on their curves** — computed via `\pgfmathsetmacro` from the same function, NOT hardcoded
-- [ ] **Dashed reference lines terminate at the curve** — end exactly where they meet the curve
-- [ ] Tables fit within slide width, are centered (`\begin{center}...\end{center}`), and separated from the title bar
-- [ ] Font sizes in TikZ ≥ `\footnotesize` (or `\scriptsize` for short edge labels; never `\tiny`)
-- [ ] Consistent styling across all diagrams
+*Visuals, tables, layout & cleanliness:*
+- [ ] No content overflow inside colored boxes (visual PDF check; ~85% effective width)
+- [ ] TikZ diagrams fit remaining height (~70mm on mixed slides), zero overlaps, all marked points/dashed terminations computed via `\pgfmathsetmacro`, fonts ≥ `\footnotesize` (or `\scriptsize` edge labels; never `\tiny`)
+- [ ] Tables centered, separated from title bar, `booktabs` only (no `|`), consistent column alignment (`l`/`r`/`S`, matching decimals/headers), one uniform font size (no `\resizebox` distortion)
+- [ ] Slide layouts balanced (`onlytextwidth`, `[T]` vs `[c]` chosen purposefully, equal-height same-row cards via `\eqboxrow{<id>}`, balanced left–right weight and vertical whitespace)
+- [ ] Notation consistent across deck, `\neg` never redefined, zero unreplaced placeholders (`[name]`, `[TODO]`, `[XXX]`)
 
-*Notation & Cleanliness:*
-- [ ] Same symbol used consistently throughout; every symbol defined before use
-- [ ] No unreplaced placeholders (`[name]`, `[collaborators]`, `[TODO]`, `[XXX]`)
-- [ ] `\neg` is never redefined (use `\con{}` for negative color)
+### 5c. Quality Score (Canonical 100-Point Rubric)
 
-### 5c. Quality Score
-
-Start at 100. Deduct:
+Start at **100** and deduct per issue (used for both `create` Phase 5 and `excellence`):
 
 | Severity | Issue | Deduction |
 |----------|-------|-----------|
@@ -387,6 +325,8 @@ Start at 100. Deduct:
 | Major | TikZ label overlap | -5 |
 | Major | Missing references slide | -5 |
 | Major | Table `\toprule` visually merged with title bar (no spacing after frame title) | -5 per slide |
+| Major | Table column alignment / font inconsistency (mixed `c`/`r` on numbers, vertical `|`, mismatched cell sizes, or `\resizebox` distortion) | -5 per table |
+| Major | Slide layout imbalance (lopsided columns, missing `onlytextwidth` drift, unequal same-row box heights, or >40% dead whitespace) | -5 per slide |
 | Major | Unreplaced placeholders (`[name]`, `[TODO]`, etc.) | -5 |
 | Major | Table not centered (standalone table without `\begin{center}`) | -3 per table |
 | Major | Notation inconsistency | -3 |
@@ -394,27 +334,10 @@ Start at 100. Deduct:
 | Minor | Font size reduction (`\footnotesize` etc.) | -1 per slide |
 
 **Thresholds:**
-- **≥ 90**: Ready to deliver. Report to user.
-- **80–89**: Acceptable. Fix remaining majors if possible, report with caveats.
-- **< 80**: Must fix. Loop back and resolve critical/major issues.
+- **≥ 90 (`EXCELLENT`)**: Ready to deliver. Report to user.
+- **80–89 (`GOOD`)**: Acceptable. Fix remaining majors if possible, report with caveats.
+- **60–79 (`NEEDS WORK`) / < 60 (`POOR`)**: Must fix. Loop back and resolve critical/major issues.
 
 ### 5d. Fix
 
-Fix all critical and major issues. Re-compile and re-validate. If score improves to ≥ 90, exit loop. Max 3 rounds to avoid infinite loops.
-
-### Post-Creation Checklist (final gate)
-
-```
-[ ] Compiles without errors (xelatex exit code 0)
-[ ] No Overfull \hbox > 10pt and no Overfull \vbox > 5pt
-[ ] All citations and references resolve
-[ ] Score ≥ 90
-[ ] Every definition has motivation + worked example
-[ ] Max 2 colored boxes per slide
-[ ] No sparse slides (all slides have substantive content)
-[ ] No \tiny anywhere; no unreplaced placeholders ([name], [TODO], etc.)
-[ ] TikZ diagrams visually verified — no overlaps, no overflow, all marked points on curves
-[ ] Tables fit within slide boundaries, are centered, and separated from title bar
-[ ] No content overflow inside colored boxes (visual PDF check)
-[ ] References slide present (second-to-last, before Thank You) and \appendix backup slides included
-```
+Fix all critical and major issues, re-compile, and re-validate. Exit loop once Score ≥ 90 and the 5b checklist passes (max 3 rounds to avoid infinite loops).

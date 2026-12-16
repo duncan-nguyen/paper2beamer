@@ -32,23 +32,24 @@ Read-only report, no file edits.
 
 ## `audit [file]`
 
-Visual layout audit. Read-only report.
+Static visual/layout audit of `.tex` source (read-only report). Shares the **Visual, Table & Layout Checklist** below with `visual-check`.
 
-### Check Dimensions
+### Shared Visual, Table & Layout Checklist
 
-- **Overflow:** Content exceeding boundaries horizontally (`Overfull \hbox`) or vertically (`Overfull \vbox`), wide tables/equations, box-interior overflow
-- **Font consistency:** Inline size overrides, inconsistent sizes, `\tiny` violations
-- **Box fatigue:** > 2 boxes per slide, wrong box types
-- **Spacing:** `\vspace` overuse, tables placed immediately below frame title bar
-- **Layout:** Missing transitions, missing framing sentences, uncentered standalone tables
+- **Overflow:** Content exceeding slide boundaries horizontally (`Overfull \hbox`) or vertically (`Overfull \vbox`), wide equations, and silent box-interior overflow inside `alertblock`/`exampleblock`/`block`
+- **Font consistency:** Inline size overrides (especially inside tables), inconsistent sizes across similar slide types, `\tiny` violations, `\resizebox`-distorted table typography
+- **Table hygiene & alignment:** Centered standalone tables, `\toprule` separated from title bar, `booktabs` only (no `|`), numeric columns right-aligned (`r`/`S`) with aligned decimal points/units, no mixed `c`/`r` across numeric columns, matching header alignment, `>{\raggedright\arraybackslash}` on `p{...}` columns, uniform font size across all cells
+- **Layout balance & alignment grid:** `columns` using `onlytextwidth` (flush margins), `[T]` vs. `[c]` chosen appropriately (figure+short-text vertically centered), balanced left–right column visual weight (no tall column beside a mostly empty one), equal height on same-row cards/boxes (`\eqboxrow`), no >40% dead whitespace void, aligned axes on stacked components
+- **Box fatigue & contrast:** ≤ 2 colored boxes per slide, right box type, WCAG AA contrast ≥ 4.5:1 (no red+green binary contrasts)
+- **Spacing, TikZ & transitions:** No `\vspace` overuse, even vertical gaps, no TikZ label/curve/node overlaps, framing sentences and section transitions present, no visual clutter
 
 ### Spacing-First Fix Principle (priority order)
 
 1. Reduce vertical spacing (structural changes)
 2. Consolidate lists
 3. Move displayed equations inline
-4. Reduce image/table size with `\resizebox` or smaller TikZ/pgfplots `height`
-5. **Last resort:** `\footnotesize` (never `\tiny`)
+4. For figures, reduce height/width; for tables, trim verbose headers, reduce `\tabcolsep` (`3–4pt`), use uniform `\footnotesize`, or split columns/rows (avoid `\resizebox` on tables because it distorts font size)
+5. **Last resort:** `\footnotesize` on body text (never `\tiny`)
 
 ---
 
@@ -92,7 +93,7 @@ Comprehensive multi-dimensional review. **Dispatch review agents/tasks in parall
 
 Launch these as concurrent review tasks:
 
-1. **Visual audit** — "Read [file]. Check every slide for: horizontal/vertical overflow, font consistency, box fatigue (>2 boxes), spacing issues, missing transitions, uncentered tables. Report per slide with severity. Follow spacing-first fix principle."
+1. **Visual audit** — "Read [file]. Check every slide for: horizontal/vertical overflow, font consistency, table alignment & typography uniformity (no `|`, consistent `l`/`r`/`S` numeric alignment, uniform cell font size, no `\resizebox` distortion), layout balance & grid alignment (`onlytextwidth`, `[T]` vs `[c]`, left–right/top–bottom visual weight, equal-height same-row cards), box fatigue (>2 boxes), spacing issues, missing transitions, uncentered tables. Report per slide with severity. Follow spacing-first fix principle."
 2. **Pedagogical review** — "Read [file]. Validate 13 pedagogical patterns and deck-level checks (narrative arc, pacing, visual rhythm, notation consistency). Report pattern-by-pattern with status."
 3. **Proofreading** — "Read [file]. Check grammar, typos, unreplaced placeholders, citation consistency, notation consistency, academic quality. Report per issue with location and fix."
 4. **TikZ review** (if file contains `\begin{tikzpicture}`) — "Read [file]. For every TikZ diagram: check label overlaps, geometric accuracy (`\pgfmathsetmacro`), visual semantics, spacing. Report per issue with exact coordinates and fixes."
@@ -119,14 +120,8 @@ Launch these as concurrent review tasks:
 
 ### Quality Score Rubric
 
-*(Complements the numeric Phase 5 rubric used during `create`.)*
-
-| Score | Critical | Medium | Meaning |
-|-------|----------|--------|---------|
-| Excellent | 0–2 | 0–5 | Ready to present (≈ Phase 5 score ≥ 90) |
-| Good | 3–5 | 6–15 | Minor refinements (≈ Phase 5 score 80–89) |
-| Needs Work | 6–10 | 16–30 | Significant revision (≈ Phase 5 score < 80) |
-| Poor | 11+ | 31+ | Major restructuring |
+Use the canonical **100-point rubric** in [create-workflow.md](./create-workflow.md#5c-quality-score):
+`≥ 90` **EXCELLENT** (ready to present) · `80–89` **GOOD** (minor refinements) · `60–79` **NEEDS WORK** (significant revision) · `< 60` **POOR** (major restructuring).
 
 ---
 
@@ -141,6 +136,19 @@ Challenge slide design with 5–7 specific pedagogical questions across these ca
 5. **Notation conflicts** — "This symbol conflicts with earlier usage"
 6. **Cognitive load** — "Too many new symbols on this slide"
 7. **Standalone readability** — "Does this section make sense without verbal hand-waving?"
+
+---
+
+## Domain Review (5 Lenses)
+
+For substantive correctness (standalone or as optional agent 5 in `excellence`):
+1. **Assumption stress test** — all assumptions stated, sufficient, necessary?
+2. **Derivation verification** — each step follows? Decomposition sums to whole?
+3. **Citation fidelity** — slide accurately represents cited paper?
+4. **Code-theory alignment** — code implements exact formula from slides?
+5. **Backward logic check** — read conclusion → setup, every claim supported?
+
+Severity: `CRITICAL` = math wrong | `MAJOR` = missing assumption | `MINOR` = could be clearer.
 
 ---
 
@@ -175,15 +183,10 @@ Challenge slide design with 5–7 specific pedagogical questions across these ca
    ```
    **Fallback**: Read the compiled PDF directly page-by-page using a multimodal file-reading tool.
 
-3. **Systematic per-slide inspection** checklist:
-   - [ ] No text overflow at any edge (top, bottom, left, right)
-   - [ ] No content overflowing inside colored boxes (check every `alertblock`/`exampleblock`/`block`)
-   - [ ] All text legible (no tiny captions or unreadable labels)
-   - [ ] Tables and equations fit within slide width; tables centered and separated from title bar
-   - [ ] TikZ labels not overlapping with lines, dots, boxes, or other labels
-   - [ ] Consistent font sizes across similar slide types
-   - [ ] Adequate contrast between text and background (no red+green binary contrasts)
-   - [ ] No visual clutter
+3. **Systematic per-slide inspection:** verify every rendered slide against the **Shared Visual, Table & Layout Checklist** under `audit` above, paying special attention to issues the compiler suppresses:
+   - Silent horizontal/vertical overflow inside `block`/`alertblock`/`exampleblock`
+   - Table `\toprule` visually colliding with the frame title bar, drifting numeric decimals, or `\resizebox`-shrunk text
+   - Lopsided columns, dead whitespace voids (>40%), unequal same-row card heights, and TikZ label/curve overlaps
 
 4. **Report** per issue:
    ```markdown
@@ -197,74 +200,24 @@ Challenge slide design with 5–7 specific pedagogical questions across these ca
 
 ## `validate [file] [duration]`
 
-**Automated quantitative validation.** Prefer running the bundled script:
+**Automated quantitative validation** via the bundled script (`--compile` runs 2-pass XeLaTeX in a temp directory):
 
 ```bash
-python3 scripts/validate.py FILE.tex [DURATION_MIN]
+python3 scripts/validate.py FILE.tex [DURATION_MIN] [--compile]
 ```
 
-### Checks Performed (automated by `scripts/validate.py`, or run manually)
+### Checks Automated by `scripts/validate.py`
 
-1. **Slide count vs. duration** (if duration provided):
-   ```bash
-   pdfinfo FILE.pdf | grep "Pages:"
-   ```
-   Compare main-deck slide count (excluding `\appendix` backup slides) against the timing allocation table in [create-workflow.md](./create-workflow.md).
+1. **Slide count vs. duration** (when duration given) — compares main-deck frames (excluding `\appendix`) against the timing table in [create-workflow.md](./create-workflow.md).
+2. **Aspect ratio & base font** — verifies `aspectratio=169` (`453.54 x 255.12 pts`, ratio ≈ `1.778`) and `10pt`; flags 4:3 (`362.83 x 272.13 pts`).
+3. **PDF file size** — `> 50 MB` warning, `> 100 MB` critical.
+4. **Compilation & `.log` health** — fatal errors, `Overfull \hbox` (`> 10pt` critical), `Overfull \vbox` (`> 5pt` critical), undefined control sequences/citations/references, multiply-defined labels.
+5. **Source static hard-rule checks**:
+   - Overlays (`\pause`/`\onslide`/`\only`/`\uncover`), box fatigue (`> 2` boxes/slide), `\tiny`, `\renewcommand{\neg}`, unreplaced placeholders, red+green contrast, TikZ/`pgfplots` missing libraries, References slide & `\appendix` backup section
+   - **Tables (Rule 16):** uncentered standalone `tabular`/`tabularx`, vertical rules `|`, `\hline` / missing `booktabs`, inline cell font-size overrides, `\resizebox` wrapping a table, un-ragged `p`/`m`/`b` columns, mixed `c`/`r` or non-right-aligned numeric columns, inconsistent decimal precision, > 7 cols or > 10 data rows
+   - **Layout & columns (Rule 15):** missing `onlytextwidth`, width sum `> 1.0\textwidth` (violation) or `< 0.85\textwidth` (warning), > 3 columns or nested columns, side-by-side cards lacking `\eqboxrow`, lopsided 2-column text density
 
-2. **Aspect ratio**:
-   ```bash
-   pdfinfo FILE.pdf | grep "Page size:"
-   ```
-   Expected for Beamer `aspectratio=169` (`160mm × 90mm`): **`453.54 x 255.12 pts`** (ratio ≈ `1.778`, i.e., 16:9). Flag if 4:3 (`362.83 x 272.13 pts` / `364.19 x 272.65 pts`, ratio ≈ `1.333`).
-
-3. **File size**:
-   - `> 50 MB`: warning (slow to share/email)
-   - `> 100 MB`: critical (likely uncompressed images)
-
-4. **Compilation health** (from `.log` file):
-   ```bash
-   grep -E "Overfull \\\\hbox" FILE.log
-   grep -E "Overfull \\\\vbox" FILE.log
-   grep -c "Undefined control sequence" FILE.log
-   grep -c "Citation.*undefined" FILE.log
-   grep -c "Reference.*undefined" FILE.log
-   grep -c "multiply defined" FILE.log
-   ```
-   Flag `Overfull \hbox > 10pt` and `Overfull \vbox > 5pt` as critical.
-
-5. **Source code static checks** (from `.tex` file):
-   - Count `\pause` / `\onslide` / `\only` / `\uncover` → must be `0` (Hard Rule 1)
-   - Count slides with `> 2` colored boxes (`block` / `alertblock` / `exampleblock`) → must be `0` (Hard Rule 2)
-   - Count `\tiny` usage → must be `0` (Hard Rule 13)
-   - Check `\renewcommand{\neg}` → must be `0` (use `\con{}` instead)
-   - Check unreplaced placeholders (`[name]`, `[collaborators]`, `[TODO]`, `[XXX]`) → must be `0`
-   - Check for `\begin{thebibliography}` or `\bibliography` / `\printbibliography` → warn if missing (Hard Rule 11)
-   - Check for `\appendix` backup section → warn if missing (Hard Rule 14)
-   - Check standalone `\begin{tabular}` wrapped in `\begin{center}` → warn if uncentered (Rule 3e)
-
-### Report Format
-
-```markdown
-# Validation Report: [Filename]
-
-| Check | Result | Status |
-|-------|--------|--------|
-| Slide count | N main (+ M backup) / Xmin | OK / WARNING |
-| Aspect ratio | 453.54 x 255.12 pts (16:9) | OK / FAIL |
-| File size | X.X MB | OK / WARNING |
-| Overfull hbox | N warnings (max X.Xpt) | OK / CRITICAL |
-| Overfull vbox | N warnings (max X.Xpt) | OK / CRITICAL |
-| Undefined references/citations | N | OK / CRITICAL |
-| Overlay commands | N found | OK / VIOLATION |
-| Box fatigue violations (>2/slide) | N slides | OK / VIOLATION |
-| `\tiny` usage | N found | OK / VIOLATION |
-| Unreplaced placeholders | N found | OK / WARNING |
-| Macro clash (`\renewcommand{\neg}`) | N found | OK / VIOLATION |
-| References slide | Present / Missing | OK / WARNING |
-| Backup slides (`\appendix`) | Present / Missing | OK / WARNING |
-
-Overall: PASS / PASS WITH WARNINGS / FAIL
-```
+*(The script outputs a Markdown table with `OK` / `WARNING` / `VIOLATION` / `CRITICAL` statuses and an `Overall: PASS / PASS WITH WARNINGS / FAIL` verdict.)*
 
 ---
 
@@ -310,11 +263,11 @@ Use when the user wants to reuse figures from an existing paper (their own or a 
    *Figure + text side-by-side (columns layout):*
    ```latex
    \begin{frame}{Frame Title}
-     \begin{columns}[T]
+     \begin{columns}[c,onlytextwidth]
        \column{0.50\textwidth}
          \includegraphics[width=\textwidth]{figures/fig-LABEL.png}
          {\small Source: Author et al.~\cite{author2024paper}}
-       \column{0.45\textwidth}
+       \column{0.46\textwidth}
          Key observations:
          \begin{itemize}
            \item Point 1

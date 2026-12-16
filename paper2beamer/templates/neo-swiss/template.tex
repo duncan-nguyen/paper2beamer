@@ -32,7 +32,7 @@
 
 % --- Slide 2: Method & Architecture ---
 \begin{frame}{Method: Dynamic Top-$k$ Sparse Token Merging}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \column{0.44\textwidth}
     {\ttfamily\scriptsize\color{MutedSlate}PROBLEM FORMULATION}\\[3pt]
     {\small Standard attention incurs \texttt{O(N\textsuperscript{2})} cost over long contexts. SparseRoute scores token saliency per layer and merges low-entropy tokens into compact KV prototypes.}
@@ -73,7 +73,7 @@
 
 % --- Slide 3: Experiments & Scaling Figure ---
 \begin{frame}{Experiments: Long-Context Benchmarks \& Scaling}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
     {\ttfamily\scriptsize\color{MutedSlate}TABLE 1. ZERO-SHOT LONG-CONTEXT EVALUATION}\\[6pt]
     \footnotesize\setlength{\tabcolsep}{4pt}
@@ -126,7 +126,7 @@
 
 % --- Slide 4: Ablations & Takeaways ---
 \begin{frame}{Ablation Study \& Key Takeaways}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
     {\ttfamily\scriptsize\color{MutedSlate}FIG 3. ROUTING ABLATION (RULER-128K)}\\[6pt]
     \begin{center}

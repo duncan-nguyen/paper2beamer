@@ -10,7 +10,7 @@ This document contains TikZ diagram rules, `pgfplots` house-style presets, and r
 |-------------|----------------|-----|
 | Architecture / pipeline / flowchart / tree / proof geometry | **Native TikZ** | Crisp vector, exact font/color match with slide theme |
 | Bars, ablations, line trends, scatter + error bars, multi-metric rows | **`pgfplots`** (inside `tikzpicture`) | Data-driven (CSV/inline), exact typography, no manual coordinate math |
-| Heatmaps, dense 2D scatters (>500 pts), UMAP/t-SNE, complex multi-panel grids | **Matplotlib** (exported PDF/PNG @ 300–600 DPI) | Fast rendering; match slide look with the `figures4papers` rcParams preset in [create-workflow.md](./create-workflow.md) |
+| Heatmaps, dense 2D scatters (>500 pts), UMAP/t-SNE, complex multi-panel grids | **Matplotlib** (exported PDF/PNG @ 300–600 DPI) | Fast rendering; match slide look with the `figures4papers` rcParams preset below |
 
 ---
 
@@ -185,6 +185,33 @@ Ideal for 16:9 wide slides comparing 2–3 metrics left-to-right without repeati
 ```
 *(Requires `\usetikzlibrary{calc}` for `$(...)$` anchor positioning, or place `\ref{sharedleg}` centered below the `tikzpicture`.)*
 
+### Line Plot from CSV & Scatter with Error Bars (`pgfplots`)
+Keep `.tex` clean by reading external CSVs (`\addplot table[col sep=comma]{...}`), and always set explicit `width` and `height`:
+```latex
+% Line plot from CSV (pubplot L-spines, frameless legend, thick lines)
+\begin{tikzpicture}
+\begin{axis}[
+  pubplot, width=0.80\textwidth, height=4.6cm,
+  xlabel={Epoch}, ylabel={Loss}, legend pos=north east,
+]
+  \addplot[thick, figBlue] table[x=epoch, y=train_loss, col sep=comma] {data/results.csv};
+  \addplot[thick, dashed, figOrange] table[x=epoch, y=val_loss, col sep=comma] {data/results.csv};
+  \legend{Train, Validation}
+\end{axis}
+\end{tikzpicture}
+
+% Scatter plot with explicit y error bars
+\begin{tikzpicture}
+\begin{axis}[
+  pubplot, width=0.80\textwidth, height=4.6cm,
+  xlabel={$x$}, ylabel={$y$},
+]
+  \addplot+[only marks, figBlue, error bars/.cd, y dir=both, y explicit]
+    coordinates {(1,2)+-(0,0.3) (2,3.5)+-(0,0.5) (3,5.1)+-(0,0.4)};
+\end{axis}
+\end{tikzpicture}
+```
+
 ### Trend Line with Shaded Uncertainty Band (`fillbetween`)
 ```latex
 % Requires \usepgfplotslibrary{fillbetween}
@@ -228,6 +255,7 @@ Requires `\usetikzlibrary{fit,backgrounds}`:
   \end{pgfonlayer}
 \end{tikzpicture}
 ```
+*(Horizontal pipeline/flowchart width check: `N × box_width + (N - 1) × gap ≤ 14cm` on 16:9 slides.)*
 
 ---
 
@@ -343,22 +371,6 @@ Standard trade-off plot for model efficiency, quantization, pruning, and inferen
 ```
 *(For high-value dark cells, switch `nodes near coords` text color to white or use a lighter upper colormap stop so contrast stays ≥ 4.5:1.)*
 
-### Flowchart (horizontal)
-```latex
-\begin{tikzpicture}[
-  box/.style={draw, rounded corners, minimum width=2.2cm, minimum height=0.8cm,
-              font=\small, fill=positive!10},
-  arr/.style={-{Stealth}, thick}
-]
-  \node[box] (A) {Step 1};
-  \node[box, right=1.5cm of A] (B) {Step 2};
-  \node[box, right=1.5cm of B] (C) {Step 3};
-  \draw[arr] (A) -- node[above, font=\scriptsize] {label} (B);
-  \draw[arr] (B) -- (C);
-\end{tikzpicture}
-```
-Total width ≤ 14cm. Formula: N × box_width + (N-1) × gap.
-
 ### Timeline
 ```latex
 \begin{tikzpicture}
@@ -388,23 +400,35 @@ Total width ≤ 14cm. Formula: N × box_width + (N-1) × gap.
   (start) -- (end) node[midway, above=10pt, font=\small] {annotation};
 ```
 
-### Coordinate Plot with Computed Intersection
-```latex
-\begin{tikzpicture}[scale=1.1]
-  \draw[-{Stealth}, thick] (0,0) -- (6,0) node[right] {$x$};
-  \draw[-{Stealth}, thick] (0,0) -- (0,4) node[above] {$y$};
-  \draw[thick, positive] plot[smooth, domain=0.5:5.5] (\x, {0.5*\x});
-  \draw[thick, negative, dashed] plot[smooth, domain=0.5:5.5] (\x, {2.5/\x + 0.3});
-  % Exact intersection via \pgfmathsetmacro
-\end{tikzpicture}
-```
-
 ### Decision Diamond
 Requires `\usetikzlibrary{shapes.geometric}`:
 ```latex
 \node[diamond, draw, aspect=2, inner sep=1pt, font=\small] (D) {condition?};
 \draw[arr] (D) -- node[right, font=\scriptsize] {yes} ++(0,-1.2);
 \draw[arr] (D) -- node[above, font=\scriptsize] {no} ++(2.5,0);
+```
+
+---
+
+## Matplotlib Export Preset (Dense Plots & Heatmaps)
+
+Use Python/Matplotlib (exported as vector PDF or 300–600 DPI PNG) when a figure has >500 points, dense heatmaps (>8×8), or complex multi-panel grids. Enlarge fonts for projector readability (`font.size=16–24`, `axes.linewidth=2–3`):
+
+```python
+import matplotlib.pyplot as plt
+
+plt.rcParams.update({
+    "font.family": ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"],
+    "font.size": 16,            # use 24 for large comparison bar panels
+    "axes.spines.right": False,
+    "axes.spines.top": False,
+    "axes.linewidth": 2.5,      # 3 for big bars, 2 for compact subfigures
+    "legend.frameon": False,
+    "svg.fonttype": "none",
+})
+# fig.tight_layout(pad=2)
+# fig.savefig("figures/fig-results.pdf", bbox_inches="tight")
+# fig.savefig("figures/fig-results.png", dpi=300, bbox_inches="tight")  # 600 for dense bars
 ```
 
 ---

@@ -105,7 +105,7 @@ python3 paper2beamer/scripts/init_deck.py terminal path/to/systems_talk.tex
 
 ## Quick Customization
 
-- **Equal-height side-by-side boxes**: put `\eqboxrow{<unique-id>}` inside `\begin{columns}[T]` (with two `0.48\textwidth` columns) so adjacent boxes automatically render with identical width and height after 2 XeLaTeX passes.
+- **Equal-height side-by-side boxes**: put `\eqboxrow{<unique-id>}` inside `\begin{columns}[T,onlytextwidth]` (with two `0.48\textwidth` columns) so adjacent boxes automatically render with identical width and height after 2 XeLaTeX passes.
 - **Change primary accent color**: edit `\definecolor{positive}{HTML}{0173B2}` (or `slateDark` in `moloch-academic`, `indigo` in `clean-serif`) to match your university or lab branding while preserving WCAG AA contrast (≥ 4.5:1).
 - **Add CJK / Chinese support**: add `\usepackage{xeCJK}` and `\setCJKmainfont{Noto Serif CJK SC}` (or `PingFang SC` / `Source Han Sans`) after `\usepackage{fontspec}`.
 - **Add an institution logo**: insert `\includegraphics[height=0.8cm]{logo.pdf}` inside `\setbeamertemplate{title page}` (avoid cluttering every content slide with a logo).

@@ -156,7 +156,7 @@
     before skip=6pt, after skip=6pt
   }
 }
-% Use \eqboxrow{<unique-id>} inside \begin{columns}[T] so side-by-side boxes share exact equal height
+% Use \eqboxrow{<unique-id>} inside \begin{columns}[T,onlytextwidth] so side-by-side boxes share exact equal height
 \newcommand{\eqboxrow}[1]{\tcbset{equal height group=#1}}
 
 \setbeamertemplate{block begin}{%
@@ -200,7 +200,7 @@
 \section{Motivation \& Problem}
 
 \begin{frame}{Why Flat Minimalist Slides Work Better}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \column{0.50\textwidth}
     \textbf{Design principles:}
     \begin{itemize}

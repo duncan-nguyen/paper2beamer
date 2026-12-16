@@ -72,7 +72,7 @@
     before skip=6pt, after skip=6pt
   }
 }
-% Use \eqboxrow{<unique-id>} inside \begin{columns}[T] so side-by-side boxes match exact height
+% Use \eqboxrow{<unique-id>} inside \begin{columns}[T,onlytextwidth] so side-by-side boxes match exact height
 \newcommand{\eqboxrow}[1]{\tcbset{equal height group=#1}}
 
 \setbeamertemplate{block begin}{%
@@ -139,7 +139,7 @@
   Every formal definition starts with \textbf{why} it matters before \textbf{what} it says.
 
   \vspace{6pt}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \eqboxrow{problem-cards}
     \column{0.48\textwidth}
     \begin{block}{Objective}
@@ -173,7 +173,7 @@
 \section{Main Result}
 
 \begin{frame}{Trade-Off Curve (Computed Exactly via \texttt{\textbackslash pgfmathsetmacro})}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \column{0.54\textwidth}
     \begin{center}
     \begin{tikzpicture}[xscale=0.72, yscale=0.68]

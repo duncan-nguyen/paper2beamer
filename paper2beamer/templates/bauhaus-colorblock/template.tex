@@ -61,7 +61,7 @@
 
   \vspace{6pt}
   {\color{BauCharcoal}\hrule height 1pt}\par\vspace{10pt}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
     {\ttfamily\bfseries\scriptsize\color{BauBlue}CANONICAL 3D COVARIANCE}\\[5pt]
     {\small $\Sigma = R S S^\top R^\top$}\\[4pt]
@@ -76,7 +76,7 @@
 
 % --- Slide 3: Evaluation & Speed-Quality Pareto ---
 \begin{frame}{Quantitative Evaluation \& Speed-Quality Pareto}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
     {\ttfamily\bfseries\scriptsize\color{BauBlue}TABLE 1. DYCHECK BENCHMARK}\\[5pt]
     \footnotesize\setlength{\tabcolsep}{4pt}
@@ -124,7 +124,7 @@
 
 % --- Slide 4: Latency Breakdown & Ablation ---
 \begin{frame}{System Efficiency \& Component Ablation}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
     \begin{exampleblock}{23.0\,ms Total Inference (43.2 FPS)}
       Single forward pass reconstructs 120K dynamic 3D Gaussians directly from monocular RGB video.

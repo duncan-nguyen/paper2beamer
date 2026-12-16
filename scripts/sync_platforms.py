@@ -1,20 +1,44 @@
 #!/usr/bin/env python3
-"""Generate compact IDE/editor instruction files from a single source of truth.
+"""Generate platform instruction files from single sources of truth.
 
-Keeps `.github/copilot-instructions.md`, `.clinerules/paper2beamer.md`, and
+Keeps `paper2beamer/AGENTS.md` (derived from `paper2beamer/SKILL.md`),
+`.github/copilot-instructions.md`, `.clinerules/paper2beamer.md`, and
 `.cursor/rules/paper2beamer.mdc` synchronized so rule edits never drift.
 
 Usage:
-    python3 scripts/sync_platforms.py          # regenerate all 3 files
+    python3 scripts/sync_platforms.py          # regenerate all 4 files
     python3 scripts/sync_platforms.py --check  # exit 1 if any file is out of sync
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SKILL_MD = ROOT / "paper2beamer/SKILL.md"
+
+
+def build_agents_md() -> str:
+    """Derive paper2beamer/AGENTS.md directly from paper2beamer/SKILL.md."""
+    raw = SKILL_MD.read_text(encoding="utf-8")
+    body = re.sub(r"^---\n.*?\n---\n+", "", raw, count=1, flags=re.DOTALL)
+    body = body.replace(
+        "Parse `$ARGUMENTS` (or the user's request)",
+        "Parse the user's request",
+    )
+    header = (
+        "<!-- Auto-generated from paper2beamer/SKILL.md by scripts/sync_platforms.py. "
+        "Do not edit manually. -->\n"
+    )
+    note = (
+        "> This file is auto-generated from `SKILL.md` for OpenAI Codex CLI compatibility. "
+        "Edit `paper2beamer/SKILL.md` and run `python3 scripts/sync_platforms.py`.\n\n"
+    )
+    # Insert Codex note right under the H1 heading
+    body = re.sub(r"^(# [^\n]+\n\n)", r"\1" + note, body, count=1)
+    return header + body
 
 COMMON_BODY = """You are an expert Beamer LaTeX assistant. Follow these rules when creating, editing, reviewing, or compiling academic presentations.
 
@@ -85,13 +109,14 @@ Prefer a bundled modern preset in `paper2beamer/templates/<id>/` (`neo-swiss` de
 12. **Color contrast ≥ 4.5:1** (WCAG AA). Never red+green binary contrasts. Use `\\pos{}`, `\\con{}`, `\\HL{}`. Never `\\renewcommand{\\neg}`.
 13. **Never use `\\tiny`** for user-facing content.
 14. **Backup slides** — 3–5 after Thank You with `\\appendix`. Not counted in timing.
-15. **Columns & same-row box alignment**: `\\begin{columns}[T]`, two columns `0.48+0.48`, figure+text `0.50+0.45`. Never nest. Any boxes, cards, or inline badges/stickers on the same horizontal row MUST share identical height (`\\eqboxrow{<id>}` for cards; fixed `text height`/`text depth` for badges), with uniform thin borders and clear contrast against the background (no thick left-stripe accent bars).
+15. **Layout balance & grid alignment**: always use `\\begin{columns}[T,onlytextwidth]` (text+text or cards) or `\\begin{columns}[c,onlytextwidth]` (figure/table + short text); two columns `0.48+0.48`, figure+text `0.50+0.45` (sum `0.94–0.98\\textwidth`, never `> 1.0`); never nest. Any boxes, cards, or inline badges/stickers on the same horizontal row MUST share identical height (`\\eqboxrow{<id>}` for cards; fixed `text height`/`text depth` for badges), with uniform thin borders and clear contrast against the background (no thick left-stripe accent bars). Keep visual weight balanced left-to-right and top-to-bottom (no lopsided columns or >40% dead whitespace).
+16. **Table alignment & typography uniformity**: always `booktabs` (no `|`), center standalone tables, separate `\\toprule` from title bar. Left-align (`l`) text, right-align (`r`/`S`) ALL numeric columns, center (`c`) ONLY short uniform tokens — never mix `c` and `r` on peer numeric columns, keep consistent decimal precision/units, and use `>{\\raggedright\\arraybackslash}p{...}` for wrapped text. Apply ONE font size (`\\small`/`\\footnotesize`, never `\\tiny`) for the whole table; never mix inline cell font sizes or distort table typography with `\\resizebox`.
 
 ## Content Density (per slide)
 
 - ≤ 7 bullets, ≤ 2 equations, ≤ 5 new symbols, ≤ 2 colored boxes
 - Each slide needs at least one substantive element; pure text-only ≤ 30% of deck
-- Center every standalone table (`\\begin{center}...\\end{center}`) and separate `\\toprule` from the frame title bar
+- Center every standalone table (`\\begin{center}...\\end{center}`), separate `\\toprule` from the frame title bar, align numeric columns consistently (`r`/`S`, uniform decimals), and keep one uniform font size per table
 
 ## Slide Count
 
@@ -99,7 +124,7 @@ Prefer a bundled modern preset in `paper2beamer/templates/<id>/` (`neo-swiss` de
 
 ## Quality Scoring
 
-Start at 100. Critical: compilation failure (-100), equation overflow (-20), TikZ overflow (-15), undefined refs (-15), `Overfull \\hbox` > 10pt or `Overfull \\vbox` > 5pt (-10). Major: box-interior overflow (-10), TikZ points not on curve (-8), sparse slide (-5), label overlap (-5), missing refs slide (-5), table `\\toprule` merged with title bar (-5), unreplaced placeholders (-5), table not centered (-3), notation inconsistency (-3). Target: ≥ 90.
+Start at 100. Critical: compilation failure (-100), equation overflow (-20), TikZ overflow (-15), undefined refs (-15), `Overfull \\hbox` > 10pt or `Overfull \\vbox` > 5pt (-10). Major: box-interior overflow (-10), TikZ points not on curve (-8), sparse slide (-5), label overlap (-5), missing refs slide (-5), table `\\toprule` merged with title bar (-5), table alignment/font inconsistency (-5), slide layout imbalance (-5), unreplaced placeholders (-5), table not centered (-3), notation inconsistency (-3). Target: ≥ 90.
 
 ## Create Workflow
 
@@ -141,6 +166,7 @@ Every task ends with:
 """
 
 TARGETS = {
+    ROOT / "paper2beamer/AGENTS.md": build_agents_md(),
     ROOT / ".github/copilot-instructions.md": (
         "<!-- Auto-generated by scripts/sync_platforms.py. Do not edit manually. -->\n"
         "# paper2beamer — GitHub Copilot Instructions\n\n"

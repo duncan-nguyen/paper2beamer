@@ -70,13 +70,14 @@ Prefer a bundled modern preset in `paper2beamer/templates/<id>/` (`neo-swiss` de
 12. **Color contrast ≥ 4.5:1** (WCAG AA). Never red+green binary contrasts. Use `\pos{}`, `\con{}`, `\HL{}`. Never `\renewcommand{\neg}`.
 13. **Never use `\tiny`** for user-facing content.
 14. **Backup slides** — 3–5 after Thank You with `\appendix`. Not counted in timing.
-15. **Columns & same-row box alignment**: `\begin{columns}[T]`, two columns `0.48+0.48`, figure+text `0.50+0.45`. Never nest. Any boxes, cards, or inline badges/stickers on the same horizontal row MUST share identical height (`\eqboxrow{<id>}` for cards; fixed `text height`/`text depth` for badges), with uniform thin borders and clear contrast against the background (no thick left-stripe accent bars).
+15. **Layout balance & grid alignment**: always use `\begin{columns}[T,onlytextwidth]` (text+text or cards) or `\begin{columns}[c,onlytextwidth]` (figure/table + short text); two columns `0.48+0.48`, figure+text `0.50+0.45` (sum `0.94–0.98\textwidth`, never `> 1.0`); never nest. Any boxes, cards, or inline badges/stickers on the same horizontal row MUST share identical height (`\eqboxrow{<id>}` for cards; fixed `text height`/`text depth` for badges), with uniform thin borders and clear contrast against the background (no thick left-stripe accent bars). Keep visual weight balanced left-to-right and top-to-bottom (no lopsided columns or >40% dead whitespace).
+16. **Table alignment & typography uniformity**: always `booktabs` (no `|`), center standalone tables, separate `\toprule` from title bar. Left-align (`l`) text, right-align (`r`/`S`) ALL numeric columns, center (`c`) ONLY short uniform tokens — never mix `c` and `r` on peer numeric columns, keep consistent decimal precision/units, and use `>{\raggedright\arraybackslash}p{...}` for wrapped text. Apply ONE font size (`\small`/`\footnotesize`, never `\tiny`) for the whole table; never mix inline cell font sizes or distort table typography with `\resizebox`.
 
 ## Content Density (per slide)
 
 - ≤ 7 bullets, ≤ 2 equations, ≤ 5 new symbols, ≤ 2 colored boxes
 - Each slide needs at least one substantive element; pure text-only ≤ 30% of deck
-- Center every standalone table (`\begin{center}...\end{center}`) and separate `\toprule` from the frame title bar
+- Center every standalone table (`\begin{center}...\end{center}`), separate `\toprule` from the frame title bar, align numeric columns consistently (`r`/`S`, uniform decimals), and keep one uniform font size per table
 
 ## Slide Count
 
@@ -84,7 +85,7 @@ Prefer a bundled modern preset in `paper2beamer/templates/<id>/` (`neo-swiss` de
 
 ## Quality Scoring
 
-Start at 100. Critical: compilation failure (-100), equation overflow (-20), TikZ overflow (-15), undefined refs (-15), `Overfull \hbox` > 10pt or `Overfull \vbox` > 5pt (-10). Major: box-interior overflow (-10), TikZ points not on curve (-8), sparse slide (-5), label overlap (-5), missing refs slide (-5), table `\toprule` merged with title bar (-5), unreplaced placeholders (-5), table not centered (-3), notation inconsistency (-3). Target: ≥ 90.
+Start at 100. Critical: compilation failure (-100), equation overflow (-20), TikZ overflow (-15), undefined refs (-15), `Overfull \hbox` > 10pt or `Overfull \vbox` > 5pt (-10). Major: box-interior overflow (-10), TikZ points not on curve (-8), sparse slide (-5), label overlap (-5), missing refs slide (-5), table `\toprule` merged with title bar (-5), table alignment/font inconsistency (-5), slide layout imbalance (-5), unreplaced placeholders (-5), table not centered (-3), notation inconsistency (-3). Target: ≥ 90.
 
 ## Create Workflow
 

@@ -134,7 +134,7 @@
     before skip=6pt, after skip=6pt
   }
 }
-% Use \eqboxrow{<unique-id>} inside \begin{columns}[T] so side-by-side boxes match exact height
+% Use \eqboxrow{<unique-id>} inside \begin{columns}[T,onlytextwidth] so side-by-side boxes match exact height
 \newcommand{\eqboxrow}[1]{\tcbset{equal height group=#1}}
 
 \setbeamertemplate{block begin}{%
